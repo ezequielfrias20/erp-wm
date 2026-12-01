@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { FileDown } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { getManualContext } from "@/lib/manual/server";
 import { buildSearchIndex } from "@/lib/manual/search-index";
 import { ManualSearch } from "@/components/manual/manual-search";
@@ -11,7 +13,15 @@ export default async function HelpPage() {
   const index = buildSearchIndex(sections, companyName);
   return (
     <div className="mx-auto w-full max-w-[1120px] min-w-0 px-4 py-6 sm:px-6 sm:py-8">
-      <h1 className="text-2xl font-bold tracking-tight text-foreground">Ayuda</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-2xl font-bold tracking-tight text-foreground">Ayuda</h1>
+        <Button asChild variant="secondary">
+          <Link href="/ayuda/pdf" prefetch={false} download title="Incluye los temas que puedes ver con tu usuario.">
+            <FileDown aria-hidden="true" />
+            Descargar PDF
+          </Link>
+        </Button>
+      </div>
       <p className="mt-2 mb-6 leading-relaxed text-text-2">Guía de {companyName}. Encuentra cómo hacer tus tareas en el sistema.</p>
       <ManualSearch index={index} />
       <div className="grid min-w-0 items-start gap-5 md:grid-cols-2">

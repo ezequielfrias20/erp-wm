@@ -45,6 +45,11 @@ entorno de pruebas) reemplaza por la imagen:
 
 El identificador (`ejemplo-pantalla`) es el nombre del archivo de la imagen y no se repite.
 
+**PDF de entrega:** en `/ayuda`, «Descargar PDF» (`/ayuda/pdf`) genera el manual con el logo, el
+nombre y el color del negocio y los mismos temas que esa persona ve en la ayuda: un Super Admin
+obtiene el manual completo para entregar al cliente. El logo sólo se toma del almacenamiento
+del propio proyecto (PNG o JPG); si no sirve, la portada lleva las iniciales del negocio.
+
 **Generar las capturas:** `npm run manual:capturas` (todas) o `npm run manual:capturas -- --solo id1,id2`.
 Levanta un Supabase local temporal, carga datos de demostración genéricos
 (`supabase/demo/seed_demo.sql`, negocio «Uniformes Demo»), arranca la app y fotografía cada

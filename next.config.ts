@@ -7,6 +7,8 @@ const nextConfig: NextConfig = {
   distDir: process.env.NEXT_DIST_DIR || ".next",
   // Lectura con fs en runtime: incluir el manual en los tres niveles de /ayuda en Vercel.
   outputFileTracingIncludes: {
+    // Las funciones de Vercel no reciben public/: trazar también las capturas del PDF.
+    "/ayuda/pdf": ["./docs/manual/**/*", "./public/manual/capturas/**/*"],
     "/ayuda": ["./docs/manual/**/*"],
     "/ayuda/**/*": ["./docs/manual/**/*"],
   },
