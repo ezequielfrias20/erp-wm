@@ -77,6 +77,10 @@ run_tx supabase/sales_commissions.sql \
   supabase/online_orders.sql \
   supabase/online_orders_sale.sql
 
+# 1b. POS: el cajero (Ventas 2) puede registrar al cliente de la venta. create_sale
+#     (online_orders_sale.sql, arriba) acepta como vendedor a cualquier rol con Ventas 2.
+run supabase/pos_clientes_vendedores.sql
+
 # 3. Índices compuestos + RPCs inventory_status_counts / report_payments / write_audit.
 #    Sin esto, el shell y Reportes corren por el camino de respaldo (mucho más lento).
 run supabase/performance_indexes.sql

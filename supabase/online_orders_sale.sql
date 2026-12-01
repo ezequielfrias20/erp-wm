@@ -68,11 +68,18 @@ begin
     raise exception 'Selecciona el vendedor de la venta';
   end if;
 
-  select id, commission_pct into v_seller, v_seller_commission_pct
-    from wm.profiles
-     where id = p_seller_id
-     and role = 'Vendedor'
-     and status = 'Activo'
+  -- Vendedor = perfil activo cuyo rol puede registrar ventas (Ventas nivel 2), para que
+  -- un cajero que atiende también pueda figurar. Sólo el rol Vendedor cobra comisión.
+  select p.id,
+         case when p.role = 'Vendedor' then p.commission_pct else 0 end
+    into v_seller, v_seller_commission_pct
+    from wm.profiles p
+   where p.id = p_seller_id
+     and p.status = 'Activo'
+     and exists (
+       select 1 from wm.role_permissions rp
+        where rp.role = p.role and rp.module = 'Ventas' and rp.level >= 2
+     )
    limit 1;
   if v_seller is null then
     raise exception 'El vendedor seleccionado no es válido o está inactivo';

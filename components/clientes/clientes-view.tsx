@@ -101,7 +101,18 @@ export function ClientesView({
     let list = customers;
     if (seg !== "Todos") list = list.filter((c) => c.segment === seg);
     const q = query.toLowerCase().trim();
-    if (q) list = list.filter((c) => c.name.toLowerCase().includes(q));
+    if (q) {
+      // Nombre, documento o teléfono. En documento y teléfono se ignoran guiones, espacios y
+      // signos: «V-12.345.678», «12345678» y «0412-123 4567» encuentran lo mismo.
+      const digits = q.replace(/\D/g, "");
+      list = list.filter(
+        (c) =>
+          c.name.toLowerCase().includes(q) ||
+          (c.document ?? "").toLowerCase().includes(q) ||
+          (digits.length >= 4 &&
+            [c.document, c.phone].some((v) => (v ?? "").replace(/\D/g, "").includes(digits))),
+      );
+    }
     return list;
   }, [customers, seg, query]);
 
@@ -154,6 +165,10 @@ export function ClientesView({
         if (res?.error) toast.error(res.error);
         else {
           toast.success("Cliente eliminado");
+          // La ventana de edición se cierra: si quedaba abierta, «Guardar» sobre un cliente
+          // ya borrado no fallaba y dejaba una edición falsa en la auditoría.
+          setFormOpen(false);
+          setEditing(null);
           setSelectedId(customers.find((x) => x.id !== c.id)?.id ?? null);
         }
       } catch (error) {
@@ -217,7 +232,7 @@ export function ClientesView({
               <input
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Buscar cliente…"
+                placeholder="Buscar por nombre, cédula o teléfono…"
                 className="h-[36px] w-full rounded-[10px] border border-border bg-surface-2 pr-3 pl-9 text-[13px] text-foreground outline-none"
               />
             </div>
@@ -260,7 +275,9 @@ export function ClientesView({
             ))}
             {filtered.length === 0 && (
               <div className="px-3 py-8 text-center text-[12.5px] text-text-3">
-                Sin clientes en este segmento.
+                {query.trim()
+                  ? "Ningún cliente coincide con la búsqueda."
+                  : "Sin clientes en este segmento."}
               </div>
             )}
           </div>

@@ -84,7 +84,7 @@ import {
   draftsServerSnapshot,
   type PosDraft,
 } from "@/lib/pos-drafts";
-import { cartFromOnlineOrder, clampToStock } from "@/lib/online-orders/pos";
+import { cartFromOnlineOrder, clampToStock, orderCartLimit, orderShortfall } from "@/lib/online-orders/pos";
 import type { PosOnlineOrder } from "@/lib/queries/online-orders";
 import { CompletedOnlineOrderBanner, OnlineOrderBanner, type CompletedOnlineOrder } from "./online-order-banner";
 
@@ -473,6 +473,13 @@ export function PosView({
   const count = lines.reduce((a, l) => a + l.qty, 0);
 
   function add(p: PosProduct) {
+    if (orderMode) {
+      const limit = orderCartLimit(orderMode, p.variant_id, (cart[p.variant_id]?.qty ?? 0) + 1);
+      if (limit) {
+        toast.warning(limit);
+        return;
+      }
+    }
     setCart((c) => {
       const existing = c[p.variant_id];
       const qty = (existing?.qty ?? 0) + 1;
@@ -488,6 +495,13 @@ export function PosView({
     });
   }
   function setQty(id: string, qty: number) {
+    if (orderMode && qty > (cart[id]?.qty ?? 0)) {
+      const limit = orderCartLimit(orderMode, id, qty);
+      if (limit) {
+        toast.warning(limit);
+        return;
+      }
+    }
     setCart((c) => {
       if (qty <= 0) {
         const rest = { ...c };
@@ -612,6 +626,20 @@ export function PosView({
       return toast.error("Selecciona un cliente para cobrar la venta.");
     }
     if (!sellerId) return toast.error("Selecciona el vendedor de la venta.");
+    // Cobrar menos de lo pedido libera el resto al registrar la venta: que sea a sabiendas.
+    // Si se llega desde «Continuar y crear orden», ya se confirmó en el primer intento.
+    if (orderMode && !allowPaymentMismatch) {
+      const shortfall = orderShortfall(
+        orderMode,
+        new Map(lines.map((line) => [line.variant_id, line.qty])),
+      );
+      if (
+        shortfall.length > 0 &&
+        !confirm(
+          `No vas a cobrar todo el pedido ${orderMode.number}. Al registrar la venta, lo que no cobres se libera y vuelve a estar disponible:\n\n${shortfall.join("\n")}\n\n¿Continuar?`,
+        )
+      ) return;
+    }
     const selectedCustomer = customer;
     const resolved = resolvePayments();
     if (resolved.error || !resolved.payments) return toast.error(resolved.error);
@@ -785,8 +813,14 @@ export function PosView({
       if (l.qty > current.stock) {
         changed.push(`${label}: ${l.qty} → ${current.stock} disponibles`);
       }
+      // Se cobra al precio vigente, no al del día en que se guardó el borrador.
+      if (cents(l.price) !== cents(current.price)) {
+        changed.push(`${label}: precio ${fmtUSD(l.price)} → ${fmtUSD(current.price)}`);
+      }
       newCart[l.variant_id] = {
         ...l,
+        price: current.price,
+        cost: current.cost,
         product_id: current.product_id,
         product_image_url: current.product_image_url,
         aliases: current.aliases,
@@ -808,7 +842,7 @@ export function PosView({
     setDraftsOpen(false);
     toast.success("Borrador restaurado");
     if (changed.length > 0) {
-      toast.warning(`Se ajustó el borrador por disponibilidad: ${changed.join("; ")}`);
+      toast.warning(`Se actualizó el borrador: ${changed.join("; ")}`);
     }
   }
 

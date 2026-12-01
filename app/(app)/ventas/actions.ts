@@ -77,7 +77,11 @@ export async function createPosCustomer(input: {
     })
     .select("id, name, document, segment, phone, email")
     .single();
-  if (error) return { error: error.message };
+  if (error) {
+    // 42501: la política de la base rechazó el alta (el rol no puede registrar ventas ni clientes).
+    if (error.code === "42501") return { error: "Tu rol no tiene permiso para registrar clientes." };
+    return { error: error.message };
+  }
   revalidatePath("/clientes");
   return { customer: data };
 }

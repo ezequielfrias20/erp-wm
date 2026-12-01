@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { PosProduct } from "@/components/ventas/pos-view";
 import type { PosOnlineOrder } from "@/lib/queries/online-orders";
-import { cartFromOnlineOrder, clampToStock, stockWithOwnHold } from "./pos";
+import { cartFromOnlineOrder, clampToStock, orderCartLimit, orderShortfall, stockWithOwnHold } from "./pos";
 
 const product: PosProduct = {
   product_id: "P", variant_id: "V", product_image_url: null, sku: "SKU-V",
@@ -52,5 +52,33 @@ describe("clampToStock", () => {
       lines: [],
       limited: ["Bata: pedido 2, disponible 0"],
     });
+  });
+});
+
+describe("orderCartLimit", () => {
+  it("permite cantidades hasta lo pedido", () => {
+    expect(orderCartLimit(order, "V", 1)).toBeNull();
+    expect(orderCartLimit(order, "V", 2)).toBeNull();
+  });
+
+  it("no deja pasar de lo pedido", () => {
+    expect(orderCartLimit(order, "V", 3)).toBe("El pedido sólo incluye 2 de Bata · Azul.");
+  });
+
+  it("no deja agregar productos que no están en el pedido", () => {
+    expect(orderCartLimit(order, "X", 1)).toBe("Ese producto no está en el pedido. Cóbralo en una venta aparte.");
+  });
+});
+
+describe("orderShortfall", () => {
+  it("no reporta nada si se cobra todo", () => {
+    expect(orderShortfall(order, new Map([["V", 2], ["M", 1]]))).toEqual([]);
+  });
+
+  it("reporta lo que se cobra de menos o se quitó", () => {
+    expect(orderShortfall(order, new Map([["V", 1]]))).toEqual([
+      "Bata · Azul: pedido 2, cobras 1",
+      "Guantes · Mediano: pedido 1, cobras 0",
+    ]);
   });
 });

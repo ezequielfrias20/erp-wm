@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { STATUS_LABEL, STATUS_TONE, availableActions, branchScopeError, canConvertGroup, groupByBranch, isUuid, shouldNotify, timeLeftLabel } from "./rules";
+import { STATUS_LABEL, STATUS_TONE, availableActions, branchScopeError, canConvertGroup, expiredOrderNotice, groupByBranch, isUuid, shouldNotify, timeLeftLabel } from "./rules";
 import type { BranchGroup, OnlineOrderItemView } from "./types";
 
 const itemA1: OnlineOrderItemView = {
@@ -69,6 +69,23 @@ describe("estados y acciones", () => {
   it("no ofrece acciones para estados cerrados o sin permiso", () => {
     expect(availableActions({ status: "completada", storedStatus: "completada" }, true)).toEqual([]);
     expect(availableActions({ status: "solicitada", storedStatus: "solicitada" }, false)).toEqual([]);
+  });
+});
+
+describe("expiredOrderNotice", () => {
+  it("sólo avisa en pedidos vencidos", () => {
+    expect(expiredOrderNotice({ status: "solicitada", storedStatus: "solicitada" }, true)).toBeNull();
+    expect(expiredOrderNotice({ status: "completada", storedStatus: "completada" }, true)).toBeNull();
+  });
+
+  it("explica qué hacer con una solicitud vencida", () => {
+    expect(expiredOrderNotice({ status: "vencida", storedStatus: "solicitada" }, true)).toContain("recházala");
+    expect(expiredOrderNotice({ status: "vencida", storedStatus: "solicitada" }, false)).not.toContain("recházala");
+  });
+
+  it("explica qué hacer con un apartado firme vencido", () => {
+    expect(expiredOrderNotice({ status: "vencida", storedStatus: "aceptada" }, true)).toContain("Extiéndelo");
+    expect(expiredOrderNotice({ status: "vencida", storedStatus: "aceptada" }, false)).not.toContain("Extiéndelo");
   });
 });
 

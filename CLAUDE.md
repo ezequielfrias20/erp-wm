@@ -112,6 +112,12 @@ handoff de diseño `World Medics ERP.dc.html` (claude.ai/design) **tal cual**.
     devuelve (se borra y recrea: cambia el tipo de retorno). Aplicada con psql el 2026-11-25 en
     fraric, pruebas y join. Sin ella la app usa el fondo genérico y no deja subir la imagen. Ya en
     `bootstrap/01_schema.sql` y `apply_pending.sh`. Prueba: `supabase/tests/login_image_rollback.sql`.
+25. `pos_clientes_vendedores.sql` + `online_orders_sale.sql` (aplicadas con psql el 2026-12-01 en
+    fraric, pruebas y join, en una transacción cada una) — dar de alta clientes exige
+    `Clientes` **o** `Ventas` nivel 2 (el cajero registra al cliente desde el POS; editar/borrar sigue
+    en `Clientes` 2). `create_sale` acepta como vendedor a cualquier perfil activo cuyo rol tenga
+    `Ventas` 2 (el POS lista los mismos); sólo el rol Vendedor cobra comisión (los demás, 0 %).
+    Ya en bootstrap y `apply_pending.sh`. Prueba: `supabase/tests/pos_clientes_vendedores_rollback.sql`.
 Bootstrap del admin (login) se hizo con `execute_sql` (crea `auth.users` + `auth.identities`).
 
 ### Modelo RLS

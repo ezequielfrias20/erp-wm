@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Loader2 } from "lucide-react";
+import { AlertTriangle, ArrowLeft, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { cancelOnlineOrder, extendOnlineOrder, rejectOnlineOrder } from "@/app/(app)/pedidos-online/actions";
 import { Badge } from "@/components/ui/badge";
@@ -15,7 +15,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { reportActionError } from "@/lib/action-error";
 import { setActiveBranch } from "@/lib/branch-actions";
 import { fmtDateTimeCaracas, fmtDual, fmtUSD } from "@/lib/format";
-import { availableActions, canConvertGroup, groupByBranch, timeLeftLabel } from "@/lib/online-orders/rules";
+import { availableActions, canConvertGroup, expiredOrderNotice, groupByBranch, timeLeftLabel } from "@/lib/online-orders/rules";
 import type { OnlineOrderView } from "@/lib/online-orders/types";
 import type { TemplateKey } from "@/lib/online-orders/whatsapp";
 import { AcceptDialog } from "./accept-dialog";
@@ -45,6 +45,7 @@ export function OrderDetail({ order, rate, canManage, branches, firmHoldHours, t
   const router = useRouter();
   const groups = groupByBranch(order.items);
   const actions = availableActions(order, canManage);
+  const expiredNotice = expiredOrderNotice(order, canManage);
   const [acceptOpen, setAcceptOpen] = useState(false);
   const [dialogAction, setDialogAction] = useState<DialogAction | null>(null);
   const [reason, setReason] = useState("");
@@ -120,6 +121,8 @@ export function OrderDetail({ order, rate, canManage, branches, firmHoldHours, t
         {actions.includes("cancelar") && <Button type="button" variant="outline" className="text-danger" onClick={() => openDialog("cancelar")} disabled={busy.cancelar}>Cancelar pedido</Button>}
       </div>
     </div>
+
+    {expiredNotice && <div role="status" className="mb-4 flex items-start gap-2.5 rounded-xl border border-warning/40 bg-warning-soft px-4 py-3 text-sm text-foreground"><AlertTriangle className="mt-0.5 size-4 flex-none text-warning" /><span>{expiredNotice}</span></div>}
 
     <section className="mb-4 rounded-2xl border border-border bg-card p-5 shadow-card-sm" aria-labelledby="customer-title">
       <h2 id="customer-title" className="mb-3 text-[15px] font-semibold text-foreground">Cliente</h2>

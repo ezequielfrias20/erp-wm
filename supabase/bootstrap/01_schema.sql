@@ -1173,4 +1173,7 @@ create policy "wm_authenticated_delete" on storage.objects
 -- Keep-alive: latido diario (Vercel Cron) para que Supabase no pause el proyecto gratuito.
 \ir ../keep_alive.sql
 
+-- POS: quien vende registra al cliente; vendedor = rol con Ventas nivel 2.
+\ir ../pos_clientes_vendedores.sql
+
 notify pgrst, 'reload schema';

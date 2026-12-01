@@ -79,6 +79,29 @@ export function availableActions(
   return [];
 }
 
+/**
+ * Aviso para un pedido vencido. Aceptar, extender o cobrar un pedido vencido se permite a
+ * propósito: la base vuelve a comprobar la disponibilidad (descontando otros apartados) antes
+ * de apartar o vender. Lo que faltaba era decirlo: los productos ya no están reservados.
+ */
+export function expiredOrderNotice(
+  order: Pick<OnlineOrderView, "status" | "storedStatus">,
+  canEdit: boolean,
+): string | null {
+  if (order.status !== "vencida") return null;
+  if (order.storedStatus === "solicitada") {
+    return canEdit
+      ? "Esta solicitud venció y sus productos ya no están apartados. Si la aceptas, el sistema vuelve a comprobar la disponibilidad; si no vas a atenderla, recházala para cerrarla."
+      : "Esta solicitud venció y sus productos ya no están apartados.";
+  }
+  if (order.storedStatus === "aceptada") {
+    return canEdit
+      ? "El apartado venció y los productos ya no están reservados. Extiéndelo para volver a apartarlos, conviértelo en venta si el cliente ya pagó (la disponibilidad se comprueba al cobrar) o cancélalo."
+      : "El apartado venció y los productos ya no están reservados.";
+  }
+  return null;
+}
+
 export function canConvertGroup(
   group: BranchGroup,
   opts: { assignedBranchId: string | null },

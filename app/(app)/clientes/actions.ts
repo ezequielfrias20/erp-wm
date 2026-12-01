@@ -45,8 +45,14 @@ export async function saveCustomer(
         return { error: "No puedes modificar clientes de otra sucursal." };
       }
     }
-    const { error } = await supabase.from("customers").update(values).eq("id", id);
+    const { data: updated, error } = await supabase
+      .from("customers")
+      .update(values)
+      .eq("id", id)
+      .select("id");
     if (error) return { error: error.message };
+    // Sin filas: el cliente ya no existe (o la base no dejó tocarlo). No se audita nada.
+    if (!updated?.length) return { error: "Ese cliente ya no existe. Recarga la página." };
     await audit(`Editó el cliente ${name}`, "Clientes");
   } else {
     const { data, error } = await supabase

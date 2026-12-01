@@ -82,6 +82,7 @@ export default async function VentasPage({ searchParams }: {
     settingsRes,
     bcv,
     sellersRes,
+    sellerRolesRes,
     variantPhotoUrls,
     aliases,
   ] = await Promise.all([
@@ -117,19 +118,25 @@ export default async function VentasPage({ searchParams }: {
       updatedAt: "",
       source: "BCV",
     })),
+    // Vendedor = perfil activo cuyo rol puede registrar ventas (misma regla que create_sale).
     supabase
       .from("profiles")
-      .select("id, full_name")
-      .eq("role", "Vendedor")
+      .select("id, full_name, role")
       .eq("status", "Activo")
       .order("full_name"),
+    supabase
+      .from("role_permissions")
+      .select("role")
+      .eq("module", "Ventas")
+      .gte("level", 2),
     getVariantPhotoUrls(),
     fetchAllRows<{ variant_id: string; sku: string }>((from, to) =>
       supabase.from("variant_sku_aliases").select("variant_id, sku").order("sku").range(from, to),
     ),
   ]);
 
-  const sellers = sellersRes.data;
+  const sellerRoles = new Set((sellerRolesRes.data ?? []).map((row) => row.role));
+  const sellers = (sellersRes.data ?? []).filter((profile) => sellerRoles.has(profile.role));
   const loadedVariantIds = new Set(invRows.map((row) => row.variant_id));
   const aliasesByVariant = new Map<string, string[]>();
   for (const alias of aliases) {
@@ -175,7 +182,7 @@ export default async function VentasPage({ searchParams }: {
           is_financed: !!p.is_financed,
         }))}
         branch={branchRes.data ?? null}
-        sellers={(sellers ?? []).map((s) => ({
+        sellers={sellers.map((s) => ({
           id: s.id,
           full_name: s.full_name,
         }))}
