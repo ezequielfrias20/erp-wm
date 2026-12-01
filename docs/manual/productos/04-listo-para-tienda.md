@@ -5,6 +5,7 @@ permiso: editar
 roles: [Inventario, Gerente, Administrador, Super Admin]
 orden: 4
 opcional: true
+funcion: tienda-online
 resumen: Entender el indicador «Listo para tienda», completar lo que falta y saber cuándo un producto se publica en la tienda online.
 ---
 

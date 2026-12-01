@@ -16,7 +16,10 @@ import {
   User,
   Settings,
   LogOut,
+  CircleHelp,
 } from "lucide-react";
+import { usePathname } from "next/navigation";
+import { helpHref } from "@/lib/manual/navigation";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -112,6 +115,7 @@ export function Header({
 }) {
   const { branches, activeId, label, locked, setBranch } = useBranch();
   const { profile } = useSession();
+  const pathname = usePathname();
 
   return (
     <header className="bg-glass relative z-40 flex min-h-16 flex-none flex-wrap items-center gap-2 border-b border-border px-3 py-2 backdrop-blur-[14px] sm:px-4 lg:h-16 lg:flex-nowrap lg:gap-[14px] lg:px-[22px] lg:py-0">
@@ -226,6 +230,9 @@ export function Header({
       </DropdownMenu>
 
       <ThemeToggle />
+      <Link href={helpHref(pathname)} aria-label="Ayuda" className="iconbtn flex size-[38px] flex-none items-center justify-center rounded-[10px] border border-border bg-card text-text-2">
+        <CircleHelp className="size-[18px]" aria-hidden="true" />
+      </Link>
 
       {/* Profile */}
       <DropdownMenu>

@@ -71,7 +71,7 @@ export function Sidebar({
 
       <nav className="flex-1 overflow-x-hidden overflow-y-auto py-[14px]">
         {NAV_SECTIONS.map((section) => {
-          const items = section.items.filter((i) => view(i.module));
+          const items = section.items.filter((i) => !i.module || view(i.module));
           if (items.length === 0) return null;
           return (
             <div key={section.label}>

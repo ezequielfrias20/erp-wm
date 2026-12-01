@@ -5,6 +5,7 @@ permiso: editar
 roles: [Cajero, Vendedor, Gerente, Administrador, Super Admin]
 orden: 2
 opcional: true
+funcion: tienda-online
 resumen: Cobrar un pedido online aceptado en el punto de venta, una venta por sucursal.
 ---
 

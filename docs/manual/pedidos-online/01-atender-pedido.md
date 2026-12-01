@@ -5,6 +5,7 @@ permiso: editar
 roles: [Cajero, Vendedor, Gerente, Administrador, Super Admin]
 orden: 1
 opcional: true
+funcion: tienda-online
 resumen: Revisar las solicitudes que llegan de la tienda online y aceptarlas, rechazarlas, extenderlas o cancelarlas.
 ---
 

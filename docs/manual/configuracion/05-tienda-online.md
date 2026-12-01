@@ -5,6 +5,7 @@ permiso: editar
 roles: [Administrador, Super Admin]
 orden: 5
 opcional: true
+funcion: tienda-online
 resumen: Definir cuánto duran los apartados de los pedidos online, el WhatsApp de la tienda, los mensajes para los clientes y qué sucursales venden online.
 ---
 

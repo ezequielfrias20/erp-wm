@@ -12,6 +12,7 @@ import {
   Wallet,
   Settings,
   ClipboardCheck,
+  CircleHelp,
   type LucideIcon,
 } from "lucide-react";
 import type { ModuleName } from "@/lib/database.types";
@@ -20,7 +21,7 @@ export type NavItem = {
   href: string;
   label: string;
   icon: LucideIcon;
-  module: ModuleName;
+  module?: ModuleName;
   badgeKey?: "lowStock" | "onlineNew";
 };
 
@@ -53,6 +54,7 @@ export const NAV_SECTIONS: NavSection[] = [
     label: "Sistema",
     items: [
       { href: "/configuracion", label: "Configuración", icon: Settings, module: "Configuración" },
+      { href: "/ayuda", label: "Ayuda", icon: CircleHelp },
     ],
   },
 ];

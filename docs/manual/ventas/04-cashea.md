@@ -5,6 +5,7 @@ permiso: editar
 roles: [Cajero, Vendedor, Gerente, Administrador, Super Admin]
 orden: 4
 opcional: true
+funcion: cashea
 resumen: Registrar una venta financiada por Cashea, con o sin inicial.
 ---
 

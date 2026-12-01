@@ -24,9 +24,11 @@ Cada flujo es un `.md` con este encabezado:
 titulo: Vender en el punto de venta
 modulo: Ventas            # módulo del menú (y de la matriz de permisos)
 permiso: editar           # ninguno | ver | editar: lo mínimo para hacer el flujo
+                          # (modulo = el permiso que decide, no la carpeta)
 roles: [Cajero, Vendedor, Gerente, Administrador, Super Admin]  # roles que lo tienen por defecto, o [Todos]
 orden: 1                  # orden dentro del módulo
 opcional: false           # true = sólo aplica si el negocio usa esa función (p. ej. Cashea)
+funcion: cashea           # sólo si opcional: true → cashea | tienda-online (qué función lo activa)
 resumen: Una línea que dice para qué sirve.
 ---
 ```

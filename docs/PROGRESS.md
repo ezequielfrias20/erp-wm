@@ -23,6 +23,7 @@ Estado por fase. Actualizar al cerrar cada módulo. Leyenda: ✅ hecho · 🚧 e
 | 17 | Tienda online / Pedidos online | 🚧 | Base de datos fase 1 aplicada en producción (2026-11-19); fase 2 del ERP terminada en esta rama, pendiente de despliegue; fase 3 (storefront) pendiente |
 | 18 | Keep-alive de Supabase (latido diario por Vercel Cron + indicador en Configuración) | ✅ | `keep_alive.sql` aplicado en producción y código en `main` (2026-11-21); confirmar el primer latido en Configuración → Empresa |
 | 19 | Rediseño del login / invitación e imagen configurable (Configuración → Marca) | 🚧 | `login_image.sql` aplicado en fraric, pruebas y join (2026-11-25); falta desplegar. También se quitó «World Medics» fijo de facturas, cierres, reportes y correos |
+| 20 | Ayuda dentro del ERP | ✅ | `/ayuda` lee los 38 flujos de `docs/manual/`, filtra por matriz de permisos y funciones activas y usa la marca del negocio. Incluye búsqueda, enlaces y anclas, acceso contextual «?» y menú Sistema; pendiente de despliegue |
 
 ## Fase 13 — Mejoras operativas
 

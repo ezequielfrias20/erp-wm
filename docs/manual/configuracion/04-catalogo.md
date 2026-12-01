@@ -1,6 +1,6 @@
 ---
 titulo: Organizar el catálogo (categorías, marcas, colores, tallas y características)
-modulo: Configuración
+modulo: Inventario
 permiso: editar
 roles: [Inventario, Gerente, Administrador, Super Admin]
 orden: 4

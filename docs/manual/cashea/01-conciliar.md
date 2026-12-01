@@ -5,6 +5,7 @@ permiso: editar
 roles: [Gerente, Administrador, Super Admin]
 orden: 10
 opcional: true
+funcion: cashea
 resumen: Ver lo que Cashea le debe a la tienda y marcar cada orden como cobrada cuando llega el depósito.
 ---
 
