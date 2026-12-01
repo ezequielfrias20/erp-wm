@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { getManualContext } from "@/lib/manual/server";
 import { transformBody } from "@/lib/manual/content";
+import { getManualCaptures } from "@/lib/manual/loader";
 import { flowHref } from "@/lib/manual/types";
 import { ManualMarkdown } from "@/components/manual/manual-markdown";
 
@@ -17,7 +18,7 @@ export default async function HelpFlowPage({ params }: { params: Promise<{ secci
   const flow = section.flows[index];
   const previous = section.flows[index - 1];
   const next = section.flows[index + 1];
-  const body = transformBody(flow.body, section.slug, companyName, sections);
+  const body = transformBody(flow.body, section.slug, companyName, sections, getManualCaptures());
   return (
     <article className="mx-auto w-full max-w-[808px] min-w-0 px-4 py-6 sm:px-6 sm:py-8">
       <nav aria-label="Migas de pan" className="mb-5 flex flex-wrap items-center gap-2 text-[13px] text-text-2">

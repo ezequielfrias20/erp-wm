@@ -33,6 +33,7 @@ export type ManualFlow = {
   body: string;
 };
 export type ManualSection = { slug: string; title: string; flows: readonly ManualFlow[] };
+export type ManualCaptures = Readonly<Record<string, { file: string; width: number; height: number }>>;
 export type ManualSearchEntry = {
   href: string;
   title: string;

@@ -187,7 +187,10 @@ Utilidades extra: `bg-brand`, `text-brand`, `bg-brand-soft`, `text-success`,
 - **Manual de usuario** (`docs/manual/`, guía en `docs/manual/README.md`): un `.md` por flujo,
   genérico (nada de un cliente; `{{empresa}}` para el nombre). Es la fuente de `/ayuda`
   (`lib/manual/*`, `app/(app)/ayuda/*`: filtra por `modulo`+`permiso` del encabezado y por
-  `funcion` cashea|tienda-online; botón «?» del header por sección) y lo será del PDF de entrega. **Al cambiar un flujo en la app, actualizar su archivo del manual en el mismo
+  `funcion` cashea|tienda-online; botón «?» del header por sección) y lo será del PDF de entrega.
+  Capturas: `npm run manual:capturas` (Supabase local temporal + `supabase/demo/seed_demo.sql` +
+  `scripts/manual/capturas.mjs` → `public/manual/capturas/*.jpg` y `docs/manual/capturas.json`).
+  Regenerarlas cuando cambie una pantalla del manual. **Al cambiar un flujo en la app, actualizar su archivo del manual en el mismo
   cambio** (botones y avisos con el texto exacto de la pantalla; comprobar con
   `node scripts/manual/check-ui-strings.mjs`).
 - **Tienda online / Pedidos online (fase 1):** el ERP conserva pedidos y apartados; la tienda

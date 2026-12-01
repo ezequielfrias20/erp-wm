@@ -21,7 +21,22 @@ function anchorHref(href: string): string {
 const components: Components = {
   h2: ({ children, node }) => <h2 id={headingSlug(nodeText(node))} className="mt-9 mb-4 scroll-mt-6 text-xl font-bold tracking-tight text-foreground">{children}</h2>,
   h3: ({ children, node }) => <h3 id={headingSlug(nodeText(node))} className="mt-7 mb-3 scroll-mt-6 text-base font-semibold text-foreground">{children}</h3>,
-  p: ({ children }) => <p className="my-3 leading-7 text-text-2">{children}</p>,
+  // Una imagen Markdown llega envuelta en <p>; <figure> necesita un contenedor de bloque.
+  p: ({ children, node }) => node?.children.some((child) => child.type === "element" && child.tagName === "img")
+    ? <div className="my-3 leading-7 text-text-2">{children}</div>
+    : <p className="my-3 leading-7 text-text-2">{children}</p>,
+  img: ({ src, alt, title }) => {
+    const size = /^(\d+)x(\d+)$/.exec(title ?? "");
+    return (
+      <figure className="my-4 min-w-0">
+        {/* Capturas estáticas ya comprimidas; dimensiones del manifiesto, sin optimizador. */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={src} alt={alt ?? ""} loading="lazy" width={size ? Number(size[1]) : undefined} height={size ? Number(size[2]) : undefined}
+          className="max-w-full h-auto rounded-xl border border-border shadow-card-sm" />
+        {alt && <figcaption className="mt-2 text-xs leading-5 text-text-3">{alt}</figcaption>}
+      </figure>
+    );
+  },
   ul: ({ children }) => <ul className="my-3 list-disc space-y-2 pl-6 marker:text-text-3 [&_ul]:my-2 [&_ul]:list-[circle]">{children}</ul>,
   ol: ({ children, start }) => <ol start={start} className="my-4 list-decimal space-y-3 pl-6 marker:font-semibold marker:text-foreground">{children}</ol>,
   li: ({ children }) => <li className="pl-1 leading-7 text-text-2 [&>p]:my-2">{children}</li>,

@@ -2,9 +2,22 @@ import "server-only";
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { parseManual } from "./parser";
-import { MANUAL_SECTIONS, type ManualSection } from "./types";
+import { MANUAL_SECTIONS, type ManualSection, type ManualCaptures } from "./types";
 
 let manual: readonly ManualSection[] | undefined;
+let captures: ManualCaptures | undefined;
+
+/** Se genera fuera de la app; la ayuda sigue funcionando antes de tener capturas. */
+export function getManualCaptures(): ManualCaptures {
+  if (captures) return captures;
+  try {
+    captures = JSON.parse(readFileSync(path.join(process.cwd(), "docs/manual/capturas.json"), "utf8")) as ManualCaptures;
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+    captures = {};
+  }
+  return captures;
+}
 
 /** Sólo se cachea el contenido común; permisos y marca se resuelven por petición. */
 export function getManual(): readonly ManualSection[] {

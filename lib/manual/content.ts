@@ -4,7 +4,7 @@ import remarkParse from "remark-parse";
 import remarkGfm from "remark-gfm";
 import type { Nodes, Root, Definition } from "mdast";
 import { splitManualHeader } from "./parser";
-import type { ManualSection } from "./types";
+import type { ManualSection, ManualCaptures } from "./types";
 
 const parser = unified().use(remarkParse).use(remarkGfm);
 const parse = (markdown: string) => parser.parse(markdown);
@@ -64,13 +64,19 @@ function escapeMarkdown(text: string): string {
 }
 
 /** Opera sobre posiciones del AST: no reescribe código literal ni cambia la indentación de listas. */
-export function transformBody(source: string, section: string, companyName: string, visible: readonly ManualSection[]): string {
+export function transformBody(source: string, section: string, companyName: string, visible: readonly ManualSection[], captures: ManualCaptures = {}): string {
   let body = splitManualHeader(source).body;
   const firstHeading = parse(body).children.find((node) => node.type === "heading" && node.depth === 1);
   if (firstHeading?.position) {
     body = body.slice(0, firstHeading.position.start.offset) + body.slice(firstHeading.position.end.offset);
   }
-  body = body.replace(/<!--\s*captura:[\s\S]*?-->/g, "").replace(/\{\{empresa\}\}/g, () => escapeMarkdown(companyName));
+  body = body.replace(/<!--\s*captura:\s*([\w-]+)\s*\|\s*([\s\S]*?)-->/g, (_comment, id: string, description: string) => {
+    const capture = captures[id];
+    if (!capture) return "";
+    // El comentario ocupa su propia línea; no se consume su sangría (listas).
+    // El título lleva el tamaño intrínseco hasta el render, sin importar fs al cliente.
+    return `![${escapeMarkdown(description.trim())}](${capture.file} "${capture.width}x${capture.height}")`;
+  }).replace(/\{\{empresa\}\}/g, () => escapeMarkdown(companyName));
   const tree = parse(body);
   const refs = definitions(tree);
   const edits: { start: number; end: number; value: string }[] = [];

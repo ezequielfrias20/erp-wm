@@ -1,0 +1,292 @@
+{
+  "activar-cuenta": {
+    "file": "/manual/capturas/activar-cuenta.jpg",
+    "width": 1366,
+    "height": 860
+  },
+  "cambiar-sucursal": {
+    "file": "/manual/capturas/cambiar-sucursal.jpg",
+    "width": 264,
+    "height": 146
+  },
+  "cashea-conciliar": {
+    "file": "/manual/capturas/cashea-conciliar.jpg",
+    "width": 528,
+    "height": 407
+  },
+  "cashea-resumen": {
+    "file": "/manual/capturas/cashea-resumen.jpg",
+    "width": 1366,
+    "height": 860
+  },
+  "cierre-ticket": {
+    "file": "/manual/capturas/cierre-ticket.jpg",
+    "width": 692,
+    "height": 804
+  },
+  "cierre-vista-previa": {
+    "file": "/manual/capturas/cierre-vista-previa.jpg",
+    "width": 1366,
+    "height": 860
+  },
+  "clientes-editar": {
+    "file": "/manual/capturas/clientes-editar.jpg",
+    "width": 528,
+    "height": 504
+  },
+  "clientes-ficha": {
+    "file": "/manual/capturas/clientes-ficha.jpg",
+    "width": 702,
+    "height": 206
+  },
+  "clientes-nuevo": {
+    "file": "/manual/capturas/clientes-nuevo.jpg",
+    "width": 528,
+    "height": 504
+  },
+  "clientes-pantalla": {
+    "file": "/manual/capturas/clientes-pantalla.jpg",
+    "width": 1366,
+    "height": 860
+  },
+  "config-auditoria": {
+    "file": "/manual/capturas/config-auditoria.jpg",
+    "width": 802,
+    "height": 617
+  },
+  "config-catalogo": {
+    "file": "/manual/capturas/config-catalogo.jpg",
+    "width": 1366,
+    "height": 860
+  },
+  "config-empresa": {
+    "file": "/manual/capturas/config-empresa.jpg",
+    "width": 802,
+    "height": 428
+  },
+  "config-marca": {
+    "file": "/manual/capturas/config-marca.jpg",
+    "width": 802,
+    "height": 693
+  },
+  "config-metodos-pago": {
+    "file": "/manual/capturas/config-metodos-pago.jpg",
+    "width": 802,
+    "height": 170
+  },
+  "config-tienda-online": {
+    "file": "/manual/capturas/config-tienda-online.jpg",
+    "width": 1366,
+    "height": 860
+  },
+  "inventario-agregar": {
+    "file": "/manual/capturas/inventario-agregar.jpg",
+    "width": 528,
+    "height": 489
+  },
+  "inventario-ajustar": {
+    "file": "/manual/capturas/inventario-ajustar.jpg",
+    "width": 528,
+    "height": 270
+  },
+  "inventario-fila-stock": {
+    "file": "/manual/capturas/inventario-fila-stock.jpg",
+    "width": 1081,
+    "height": 84
+  },
+  "inventario-importar": {
+    "file": "/manual/capturas/inventario-importar.jpg",
+    "width": 528,
+    "height": 365
+  },
+  "inventario-lista": {
+    "file": "/manual/capturas/inventario-lista.jpg",
+    "width": 1366,
+    "height": 860
+  },
+  "login": {
+    "file": "/manual/capturas/login.jpg",
+    "width": 1366,
+    "height": 860
+  },
+  "pantalla-general": {
+    "file": "/manual/capturas/pantalla-general.jpg",
+    "width": 1366,
+    "height": 860
+  },
+  "pedido-aceptar": {
+    "file": "/manual/capturas/pedido-aceptar.jpg",
+    "width": 736,
+    "height": 360
+  },
+  "pedido-convertir": {
+    "file": "/manual/capturas/pedido-convertir.jpg",
+    "width": 1060,
+    "height": 143
+  },
+  "pedido-detalle": {
+    "file": "/manual/capturas/pedido-detalle.jpg",
+    "width": 1366,
+    "height": 860
+  },
+  "pedidos-lista": {
+    "file": "/manual/capturas/pedidos-lista.jpg",
+    "width": 1366,
+    "height": 860
+  },
+  "pos-borradores": {
+    "file": "/manual/capturas/pos-borradores.jpg",
+    "width": 528,
+    "height": 158
+  },
+  "pos-cashea": {
+    "file": "/manual/capturas/pos-cashea.jpg",
+    "width": 528,
+    "height": 790
+  },
+  "pos-catalogo": {
+    "file": "/manual/capturas/pos-catalogo.jpg",
+    "width": 1366,
+    "height": 860
+  },
+  "pos-cliente-dialogo": {
+    "file": "/manual/capturas/pos-cliente-dialogo.jpg",
+    "width": 528,
+    "height": 452
+  },
+  "pos-cliente-nuevo": {
+    "file": "/manual/capturas/pos-cliente-nuevo.jpg",
+    "width": 528,
+    "height": 345
+  },
+  "pos-factura": {
+    "file": "/manual/capturas/pos-factura.jpg",
+    "width": 1196,
+    "height": 844
+  },
+  "pos-metodo-pago": {
+    "file": "/manual/capturas/pos-metodo-pago.jpg",
+    "width": 687,
+    "height": 442
+  },
+  "pos-mixto": {
+    "file": "/manual/capturas/pos-mixto.jpg",
+    "width": 528,
+    "height": 469
+  },
+  "pos-modo-pedido": {
+    "file": "/manual/capturas/pos-modo-pedido.jpg",
+    "width": 1366,
+    "height": 860
+  },
+  "pos-monto-no-coincide": {
+    "file": "/manual/capturas/pos-monto-no-coincide.jpg",
+    "width": 528,
+    "height": 410
+  },
+  "pos-pedido-convertido": {
+    "file": "/manual/capturas/pos-pedido-convertido.jpg",
+    "width": 380,
+    "height": 126
+  },
+  "pos-ticket-con-productos": {
+    "file": "/manual/capturas/pos-ticket-con-productos.jpg",
+    "width": 687,
+    "height": 376
+  },
+  "pos-venta-completada": {
+    "file": "/manual/capturas/pos-venta-completada.jpg",
+    "width": 528,
+    "height": 374
+  },
+  "productos-catalogo": {
+    "file": "/manual/capturas/productos-catalogo.jpg",
+    "width": 1366,
+    "height": 860
+  },
+  "productos-ficha": {
+    "file": "/manual/capturas/productos-ficha.jpg",
+    "width": 1366,
+    "height": 860
+  },
+  "productos-fotos": {
+    "file": "/manual/capturas/productos-fotos.jpg",
+    "width": 648,
+    "height": 371
+  },
+  "productos-generar-combinaciones": {
+    "file": "/manual/capturas/productos-generar-combinaciones.jpg",
+    "width": 656,
+    "height": 681
+  },
+  "productos-importar": {
+    "file": "/manual/capturas/productos-importar.jpg",
+    "width": 528,
+    "height": 424
+  },
+  "productos-lista": {
+    "file": "/manual/capturas/productos-lista.jpg",
+    "width": 1366,
+    "height": 860
+  },
+  "productos-listo-tienda": {
+    "file": "/manual/capturas/productos-listo-tienda.jpg",
+    "width": 336,
+    "height": 156
+  },
+  "productos-nuevo": {
+    "file": "/manual/capturas/productos-nuevo.jpg",
+    "width": 528,
+    "height": 280
+  },
+  "productos-variante-nueva": {
+    "file": "/manual/capturas/productos-variante-nueva.jpg",
+    "width": 536,
+    "height": 698
+  },
+  "reportes-factura": {
+    "file": "/manual/capturas/reportes-factura.jpg",
+    "width": 816,
+    "height": 731
+  },
+  "reportes-metodos": {
+    "file": "/manual/capturas/reportes-metodos.jpg",
+    "width": 1060,
+    "height": 276
+  },
+  "reportes-resumen": {
+    "file": "/manual/capturas/reportes-resumen.jpg",
+    "width": 1366,
+    "height": 860
+  },
+  "sucursales-formulario": {
+    "file": "/manual/capturas/sucursales-formulario.jpg",
+    "width": 528,
+    "height": 667
+  },
+  "sucursales-pantalla": {
+    "file": "/manual/capturas/sucursales-pantalla.jpg",
+    "width": 1366,
+    "height": 860
+  },
+  "usuarios-crear-perfil": {
+    "file": "/manual/capturas/usuarios-crear-perfil.jpg",
+    "width": 528,
+    "height": 638
+  },
+  "usuarios-detalle": {
+    "file": "/manual/capturas/usuarios-detalle.jpg",
+    "width": 388,
+    "height": 860
+  },
+  "usuarios-lista": {
+    "file": "/manual/capturas/usuarios-lista.jpg",
+    "width": 1366,
+    "height": 860
+  },
+  "usuarios-matriz": {
+    "file": "/manual/capturas/usuarios-matriz.jpg",
+    "width": 1060,
+    "height": 571
+  }
+}

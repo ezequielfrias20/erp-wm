@@ -45,6 +45,15 @@ entorno de pruebas) reemplaza por la imagen:
 
 El identificador (`ejemplo-pantalla`) es el nombre del archivo de la imagen y no se repite.
 
+**Generar las capturas:** `npm run manual:capturas` (todas) o `npm run manual:capturas -- --solo id1,id2`.
+Levanta un Supabase local temporal, carga datos de demostración genéricos
+(`supabase/demo/seed_demo.sql`, negocio «Uniformes Demo»), arranca la app y fotografía cada
+pantalla con `scripts/manual/capturas.mjs`. Deja las imágenes en `public/manual/capturas/` y su
+lista en `docs/manual/capturas.json`; `/ayuda` muestra cada imagen en lugar de su comentario.
+Requiere Docker, Supabase CLI, psql 15+ y `npx playwright install chromium`. Al agregar una
+captura al manual, añade su escenario en `capturas.mjs`. `inventario-plantilla-excel` y
+`reportes-pdf` no salen del navegador y quedan sin imagen.
+
 ## Índice
 
 | Módulo | Flujo | Estado |
