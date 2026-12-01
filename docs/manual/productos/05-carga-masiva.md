@@ -29,7 +29,7 @@ hoja de Excel y subirla. También puedes exportar el catálogo completo.
 
 ## Descargar la plantilla
 
-1. En **Productos**, toca **Plantilla**. Se descarga un archivo `.xlsx`.
+1. En **Productos**, toca **Plantilla**. Se descarga `plantilla-productos.xlsx`.
 2. El archivo tiene dos hojas:
 
    **Hoja Productos** (una fila por producto):
@@ -101,7 +101,7 @@ Revisa también el indicador de la tienda online: un producto importado suele qu
 
 ## Exportar el catálogo
 
-Toca **Exportar**. Se descarga un `.xlsx` con la misma estructura de la plantilla y todos los
+Toca **Exportar**. Se descarga `productos-AAAA-MM-DD.xlsx` (con la fecha del día) con la misma estructura de la plantilla y todos los
 productos y variantes actuales. Sirve como respaldo y como punto de partida para actualizar
 precios en lote.
 

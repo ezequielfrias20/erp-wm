@@ -1179,4 +1179,7 @@ create policy "wm_authenticated_delete" on storage.objects
 -- Códigos de un solo uso para activar o restablecer una cuenta (/invite).
 \ir ../profile_access_tokens.sql
 
+-- Candado de la matriz de permisos: nadie se da más acceso del que tiene.
+\ir ../role_permissions_guard.sql
+
 notify pgrst, 'reload schema';

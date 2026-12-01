@@ -2,6 +2,8 @@
 
 import { useActionState, useEffect, useState } from "react";
 import { useFormStatus } from "react-dom";
+import { toast } from "sonner";
+import { Switch } from "@/components/ui/switch";
 import { Loader2 } from "lucide-react";
 import { saveBranch, type FormState } from "@/app/(app)/sucursales/actions";
 import {
@@ -51,6 +53,7 @@ export function BranchForm({
     saveBranch,
     null,
   );
+  const [active, setActive] = useState(branch?.is_active ?? true);
   const [colorState, setColorState] = useState({
     source: branch,
     value: branch?.color ?? SWATCHES[0],
@@ -59,7 +62,10 @@ export function BranchForm({
     colorState.source === branch ? colorState.value : branch?.color ?? SWATCHES[0];
 
   useEffect(() => {
-    if (state?.ok) onOpenChange(false);
+    if (state?.ok) {
+      toast.success("Sucursal guardada.");
+      onOpenChange(false);
+    }
   }, [state, onOpenChange]);
 
   return (
@@ -73,10 +79,15 @@ export function BranchForm({
         <form action={formAction} className="flex flex-col gap-4">
           {branch && <input type="hidden" name="id" value={branch.id} />}
           <input type="hidden" name="color" value={color} />
+          <input type="hidden" name="is_active" value={active ? "true" : "false"} />
+          <div className="flex items-center justify-between">
+            <Label htmlFor="branch-active">Activa</Label>
+            <Switch id="branch-active" checked={active} onCheckedChange={setActive} />
+          </div>
 
           <div className="grid grid-cols-2 gap-3">
             <Field label="Código" name="code" defaultValue={branch?.code} placeholder="CCS" required />
-            <Field label="Ciudad" name="city" defaultValue={branch?.city} placeholder="Caracas" required />
+            <Field label="Ciudad" name="city" defaultValue={branch?.city} placeholder="Ciudad de la sucursal" required />
           </div>
           <Field label="Nombre" name="name" defaultValue={branch?.name} placeholder="Sucursal Centro" required />
           <Field label="Dirección" name="address" defaultValue={branch?.address ?? ""} placeholder="Av. …" />

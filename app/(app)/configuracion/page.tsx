@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getSession } from "@/lib/queries/session";
-import { canEdit } from "@/lib/permissions";
+import { canEdit, canView } from "@/lib/permissions";
 import { fetchBcvRate, BCV_FALLBACK } from "@/lib/bcv";
 import { heartbeatStatus } from "@/lib/keep-alive";
 import { ConfiguracionView } from "@/components/configuracion/configuracion-view";
@@ -11,6 +11,24 @@ export const metadata = { title: "Configuración" };
 export default async function ConfiguracionPage() {
   const session = await getSession();
   if (!session) redirect("/login");
+
+  const canViewSettings = canView(session.permissions, "Configuración");
+  const canEditCatalog = canEdit(session.permissions, "Inventario");
+  if (!canViewSettings) {
+    return (
+      <ConfiguracionView
+        profile={session.profile}
+        settings={null}
+        paymentMethods={[]}
+        canEditCatalog={canEditCatalog}
+        audit={[]}
+        rate={BCV_FALLBACK}
+        canViewSettings={false}
+        canEdit={false}
+        heartbeat={null}
+      />
+    );
+  }
 
   const supabase = await createClient();
   const [settingsRes, pmRes, auditRes, bcv, heartbeatRes] =
@@ -40,11 +58,12 @@ export default async function ConfiguracionPage() {
   return (
     <ConfiguracionView
       profile={session.profile}
-      settings={settingsRes.data!}
+      settings={settingsRes.data}
       paymentMethods={pmRes.data ?? []}
-      canEditCatalog={canEdit(session.permissions, "Inventario")}
+      canEditCatalog={canEditCatalog}
       audit={auditRes.data ?? []}
       rate={bcv.rate}
+      canViewSettings={canViewSettings}
       canEdit={canEdit(session.permissions, "Configuración")}
       heartbeat={heartbeat}
     />

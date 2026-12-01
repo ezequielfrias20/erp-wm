@@ -1,5 +1,6 @@
 "use server";
 
+import { settledAmountError } from "@/lib/cashea-settlement";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 
@@ -18,7 +19,7 @@ export async function settleCasheaOrder(input: {
   notes?: string;
 }): Promise<{ error?: string }> {
   if (!input.id) return { error: "Orden inválida." };
-  if (!(input.settled_amount >= 0))
+  if (settledAmountError(input.settled_amount))
     return { error: "Ingresa el monto depositado por Cashea." };
 
   const supabase = await createClient();

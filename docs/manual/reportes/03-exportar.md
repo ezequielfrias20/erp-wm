@@ -52,7 +52,7 @@ El PDF trae:
    mensual**. Los tres descargan el mismo archivo.
 2. Ábrelo con Excel o con cualquier hoja de cálculo.
 
-El archivo es un `.csv` con una fila por mes y las columnas Mes, Ingresos, Costo, Ganancia, Margen
+El archivo se llama `reporte-ventas-DESDE_HASTA.csv` y es un `.csv` con una fila por mes y las columnas Mes, Ingresos, Costo, Ganancia, Margen
 y Transacciones. No incluye la lista de ventas, los métodos de pago ni las comisiones: para eso
 usa el PDF.
 

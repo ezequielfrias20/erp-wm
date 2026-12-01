@@ -33,7 +33,7 @@ y mantienes sus datos.
   **Inventario total** y **Cumplimiento de meta** (las ventas del mes contra la **Meta mensual**).
 - **Ranking de desempeño:** las sucursales ordenadas por ventas del mes.
 - **Las tarjetas:** una por sucursal, con su responsable, su dirección, sus ventas del mes, su
-  inventario y el porcentaje de la meta.
+  inventario y el porcentaje de la meta. Las inactivas aparecen atenuadas con la etiqueta **Inactiva**.
 
 ## Crear una sucursal
 
@@ -48,17 +48,18 @@ y mantienes sus datos.
    - **Nombre**: el nombre completo de la tienda.
    - **Dirección** y **Teléfono** (opcionales).
    - **Meta mensual (USD)**: lo que se espera vender en el mes. Con 0 no se mide el cumplimiento.
-3. En **Responsable**, elige a la persona encargada. La lista muestra el personal activo.
+3. En **Responsable**, elige a la persona encargada o **Sin asignar**. La lista muestra el personal activo.
+   El interruptor **Activa** viene encendido; apágalo para dejar la sucursal inactiva.
 4. Elige un **Color**. Identifica a la sucursal en el mapa y en su tarjeta.
 5. Ubica el punto en el mapa con **Posición mapa X (%)** (de izquierda a derecha, 0 a 100) y
    **Posición mapa Y (%)** (de arriba abajo, 0 a 100).
-6. Toca **Guardar**. La ventana se cierra y la sucursal aparece en la pantalla.
+6. Toca **Guardar**. Verás «Sucursal guardada.», la ventana se cierra y la sucursal aparece en la pantalla.
 
 ## Editar una sucursal
 
 1. Toca la sucursal en el mapa o en su tarjeta.
 2. En su detalle, toca el icono del lápiz. Se abre **Editar sucursal** con sus datos.
-3. Cambia lo que haga falta y toca **Guardar**.
+3. Cambia lo que haga falta y toca **Guardar**. Para desactivarla, apaga **Activa** antes de guardar.
 
 ## Qué pasa después
 
@@ -73,11 +74,10 @@ y mantienes sus datos.
 En el detalle, el icono de la papelera elimina la sucursal, después de confirmar «¿Eliminar la
 sucursal ___? Esta acción no se puede deshacer.».
 
-**Úsalo sólo con una sucursal creada por error y que todavía no se usó.** Al eliminarla:
-
-- Se borra también todo su inventario.
-- Las personas asignadas a ella quedan con sucursal **Todas**: revisa sus perfiles en **Usuarios**.
-- Una sucursal que ya tiene ventas no se puede eliminar.
+Sólo puedes eliminar una sucursal sin ventas, filas de inventario, usuarios, clientes ni cierres.
+Si tiene alguno de esos datos, no se borra y verás «No se puede borrar: la sucursal tiene ventas,
+inventario, usuarios o clientes. Desactívala en su lugar.». Apaga **Activa** y guarda para conservar
+su historial.
 
 ## Problemas frecuentes
 

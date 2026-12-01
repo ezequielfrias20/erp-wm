@@ -1,5 +1,7 @@
 "use client";
 
+import { format } from "date-fns";
+
 import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Download, Upload, FileSpreadsheet, Loader2 } from "lucide-react";
@@ -67,7 +69,7 @@ export function ProductsBulkBar({ lists }: { lists: Lists }) {
         { name: "Productos", columns: productCols(lists) },
         { name: "Variantes", columns: variantCols(lists) },
       ]);
-      downloadBlob(blob, "plantilla-productos-world-medics.xlsx");
+      downloadBlob(blob, "plantilla-productos.xlsx");
     } catch (e) {
       toast.error("No se pudo generar la plantilla.");
       console.error(e);
@@ -87,7 +89,7 @@ export function ProductsBulkBar({ lists }: { lists: Lists }) {
         { name: "Productos", columns: productCols(lists), rows: data.products },
         { name: "Variantes", columns: variantCols(lists), rows: data.variants },
       ]);
-      downloadBlob(blob, "productos-world-medics.xlsx");
+      downloadBlob(blob, `productos-${format(new Date(), "yyyy-MM-dd")}.xlsx`);
     } catch (e) {
       toast.error("No se pudo exportar.");
       console.error(e);

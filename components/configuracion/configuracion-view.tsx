@@ -1,5 +1,7 @@
 "use client";
 
+import { canViewConfigurationSection } from "@/lib/configuration-sections";
+
 import { useState, useActionState, useEffect, useTransition, type ReactNode } from "react";
 import Link from "next/link";
 import { useTheme } from "next-themes";
@@ -66,7 +68,8 @@ const SECTIONS = [
 
 type Data = {
   profile: Profile;
-  settings: Settings;
+  settings: Settings | null;
+  canViewSettings: boolean;
   paymentMethods: PaymentMethod[];
   canEditCatalog: boolean;
   audit: (AuditLog & { branch?: string })[];
@@ -76,8 +79,13 @@ type Data = {
   heartbeat: { lastBeatAt: string | null; status: "ok" | "stale" | "never" } | null;
 };
 
+type SettingsData = Data & { settings: Settings };
+
 export function ConfiguracionView(props: Data) {
-  const [section, setSection] = useState<(typeof SECTIONS)[number]["id"]>("perfil");
+  const [selectedSection, setSection] = useState<(typeof SECTIONS)[number]["id"]>("perfil");
+  const sections = SECTIONS.filter((s) => canViewConfigurationSection(s.id, props));
+  const section = sections.some((s) => s.id === selectedSection) ? selectedSection : "perfil";
+  const settingsData = props.settings ? { ...props, settings: props.settings } : null;
 
   return (
     <div className="mx-auto max-w-[1560px] px-4 pt-4 pb-8 sm:px-5 sm:pt-5 lg:px-[30px] lg:pt-[26px] lg:pb-12">
@@ -92,7 +100,7 @@ export function ConfiguracionView(props: Data) {
 
       <div className="grid grid-cols-1 gap-[18px] lg:grid-cols-[240px_minmax(0,1fr)]">
         <div className="fadeup flex h-max flex-col gap-0.5 rounded-2xl border border-border bg-card p-2 shadow-card-sm">
-          {SECTIONS.map((s) => (
+          {sections.map((s) => (
             <button
               key={s.id}
               onClick={() => setSection(s.id)}
@@ -106,14 +114,14 @@ export function ConfiguracionView(props: Data) {
 
         <div className="flex min-w-0 flex-col gap-[18px]">
           {section === "perfil" && <PerfilSection {...props} />}
-          {section === "empresa" && <EmpresaSection {...props} />}
-          {section === "marca" && <ColorsSection {...props} which="primary" />}
+          {section === "empresa" && settingsData && <EmpresaSection {...settingsData} />}
+          {section === "marca" && settingsData && <ColorsSection {...settingsData} which="primary" />}
           {section === "apariencia" && <AparienciaSection {...props} />}
-          {section === "ventas" && <VentasSection {...props} />}
+          {section === "ventas" && settingsData && <VentasSection {...settingsData} />}
           {section === "tienda" && <TiendaOnlineSection />}
           {section === "catalogo" && <CatalogoSection canEdit={props.canEditCatalog} />}
           {section === "usuarios" && <UsuariosSection />}
-          {section === "notif" && <NotifSection {...props} />}
+          {section === "notif" && settingsData && <NotifSection {...settingsData} />}
           {section === "auditoria" && <AuditoriaSection {...props} />}
         </div>
       </div>
@@ -161,7 +169,7 @@ function Fld({
   );
 }
 
-function PerfilSection({ profile, canEdit }: Data) {
+function PerfilSection({ profile }: Data) {
   const [state, action] = useActionState<FormState, FormData>(updateMyProfile, null);
   const [avatar, setAvatar] = useState(profile.avatar_url);
   useToastState(state);
@@ -171,33 +179,29 @@ function PerfilSection({ profile, canEdit }: Data) {
         <div className="flex items-center gap-3">
           <AvatarBubble name={profile.full_name} url={avatar} size={56} />
           <div className="flex flex-col gap-1.5">
-            {canEdit && (
-              <ImageUpload
-                folder="avatars"
-                label="Cambiar foto"
-                onUploaded={async (url) => {
-                  setAvatar(url);
-                  const r = await updateAvatar(url);
-                  if (r?.error) toast.error(r.error);
-                }}
-              />
-            )}
+            <ImageUpload
+              folder="avatars"
+              label="Cambiar foto"
+              onUploaded={async (url) => {
+                setAvatar(url);
+                const r = await updateAvatar(url);
+                if (r?.error) toast.error(r.error);
+              }}
+            />
             <div className="text-[12px] text-text-3">JPG o PNG. Máximo 2 MB.</div>
           </div>
         </div>
         <div className="grid grid-cols-2 gap-3">
-          <Fld label="Nombre completo" name="full_name" defaultValue={profile.full_name} disabled={!canEdit} />
+          <Fld label="Nombre completo" name="full_name" defaultValue={profile.full_name} />
           <Fld label="Cargo" name="role" defaultValue={profile.role} disabled />
         </div>
         <div className="grid grid-cols-2 gap-3">
           <Fld label="Correo" name="email" defaultValue={profile.email ?? ""} disabled />
-          <Fld label="Teléfono" name="phone" defaultValue={profile.phone ?? ""} disabled={!canEdit} />
+          <Fld label="Teléfono" name="phone" defaultValue={profile.phone ?? ""} />
         </div>
-        {canEdit && (
-          <div className="flex justify-end">
-            <SaveBtn />
-          </div>
-        )}
+        <div className="flex justify-end">
+          <SaveBtn />
+        </div>
       </form>
     </Card>
   );
@@ -225,7 +229,7 @@ function HeartbeatLine({ heartbeat }: { heartbeat: NonNullable<Data["heartbeat"]
   );
 }
 
-function EmpresaSection({ settings, canEdit, heartbeat }: Data) {
+function EmpresaSection({ settings, canEdit, heartbeat }: SettingsData) {
   const [state, action] = useActionState<FormState, FormData>(updateCompany, null);
   const [retention, setRetention] = useState(settings.iva_retention);
   useToastState(state);
@@ -348,7 +352,7 @@ function BrandAssetSlot({
   );
 }
 
-function ColorsSection({ settings, canEdit }: Data & { which: "primary" }) {
+function ColorsSection({ settings, canEdit }: SettingsData & { which: "primary" }) {
   const [primary, setPrimary] = useState(settings.primary_color ?? "#0EA5E9");
   const [accent] = useState(settings.accent_color ?? "#0EA5E9");
   const [, start] = useTransition();
@@ -420,7 +424,7 @@ function ColorsSection({ settings, canEdit }: Data & { which: "primary" }) {
 
 function AparienciaSection({ settings, canEdit }: Data) {
   const { theme, setTheme } = useTheme();
-  const [accent, setAccent] = useState(settings.accent_color ?? "#0EA5E9");
+  const [accent, setAccent] = useState(settings?.accent_color ?? "#0EA5E9");
   const [, start] = useTransition();
   return (
     <>
@@ -453,7 +457,7 @@ function AparienciaSection({ settings, canEdit }: Data) {
           ))}
         </div>
       </Card>
-      <Card title="Color de acento">
+      {settings && <Card title="Color de acento">
         <Swatches
           value={accent}
           onChange={(c) => {
@@ -466,12 +470,12 @@ function AparienciaSection({ settings, canEdit }: Data) {
           }}
           disabled={!canEdit}
         />
-      </Card>
+      </Card>}
     </>
   );
 }
 
-function VentasSection({ settings, paymentMethods, rate, canEdit }: Data) {
+function VentasSection({ settings, paymentMethods, rate, canEdit }: SettingsData) {
   const [state, action] = useActionState<FormState, FormData>(updateSales, null);
   const [autoRate, setAutoRate] = useState(settings.auto_update_rate);
   const [, start] = useTransition();
@@ -550,7 +554,7 @@ function UsuariosSection() {
   );
 }
 
-function NotifSection({ settings, canEdit }: Data) {
+function NotifSection({ settings, canEdit }: SettingsData) {
   const [prefs, setPrefs] = useState<Record<string, boolean>>({
     low_stock: settings.notifications?.low_stock ?? true,
     daily_sales_email: settings.notifications?.daily_sales_email ?? true,

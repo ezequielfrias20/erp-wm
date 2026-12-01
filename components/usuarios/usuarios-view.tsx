@@ -108,23 +108,30 @@ export function UsuariosView({
     return matrix.find((p) => p.role === role && p.module === module)?.level ?? 0;
   }
   function cycle(role: string, module: string) {
-    if (!canEdit) return;
+    if (!canEdit || isPending) return;
     const cur = levelOf(role, module);
     const next = (cur + 1) % 3;
-    setMatrixState((state) => {
-      const current = state.source === permissions ? state.value : permissions;
-      return {
-        source: permissions,
-        value: current.map((p) =>
-          p.role === role && p.module === module ? { ...p, level: next } : p,
-        ),
-      };
-    });
+    function setLevel(level: number) {
+      setMatrixState((state) => {
+        const current = state.source === permissions ? state.value : permissions;
+        return {
+          source: permissions,
+          value: current.map((p) =>
+            p.role === role && p.module === module ? { ...p, level } : p,
+          ),
+        };
+      });
+    }
+    setLevel(next);
     startTransition(async () => {
       try {
         const res = await setPermission(role, module, next);
-        if (res?.error) toast.error(res.error);
+        if (res?.error) {
+          setLevel(cur);
+          toast.error(res.error);
+        }
       } catch (error) {
+        setLevel(cur);
         reportActionError(error, "No se pudo actualizar el permiso.");
       }
     });
@@ -359,7 +366,7 @@ export function UsuariosView({
                     <div key={r} className="flex justify-center">
                       <button
                         onClick={() => cycle(r, m)}
-                        disabled={!canEdit}
+                        disabled={!canEdit || isPending}
                         className={cn(
                           "flex h-6 min-w-[34px] items-center justify-center rounded-md text-[10px] font-semibold transition",
                           canEdit && "hover:opacity-80",

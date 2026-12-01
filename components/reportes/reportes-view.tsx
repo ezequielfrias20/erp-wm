@@ -102,7 +102,7 @@ export function ReportesView({
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `reporte-world-medics-${from}_${to}.csv`;
+    a.download = `reporte-ventas-${from}_${to}.csv`;
     a.click();
     URL.revokeObjectURL(url);
   }

@@ -10,7 +10,7 @@ resumen: Descargar en Excel las existencias que estás viendo, para revisarlas, 
 
 # Exportar el inventario a Excel
 
-**Exportar** descarga un archivo `.xlsx` con las filas que estás viendo en la pantalla de
+**Exportar** descarga un archivo `inventario-AAAA-MM-DD.xlsx` (con la fecha del día) con las filas que estás viendo en la pantalla de
 inventario. Sirve para hacer un conteo en papel, compartir las existencias o corregirlas en Excel
 y volver a subirlas.
 

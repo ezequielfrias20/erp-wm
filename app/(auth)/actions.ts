@@ -94,12 +94,16 @@ export async function acceptInvite(
   }
 
   // Comprobar y gastar el código en un solo paso: si dos envíos llegan a la vez, sólo
-  // uno lo borra. Si algo falla después, hace falta un enlace nuevo.
+  // uno lo borra. Si algo falla después, hace falta un enlace nuevo. El código sólo vale
+  // para lo que se emitió: una invitación (7 días) no sirve para restablecer una cuenta
+  // que ya entró, que exige un enlace de restablecimiento (24 horas), y viceversa.
+  const expectedPurpose = profile.user_id ? "reset" : "invite";
   const { data: consumed, error: tokenError } = await admin
     .from("profile_access_tokens")
     .delete()
     .eq("profile_id", profile.id)
     .eq("token_hash", hashAccessToken(token))
+    .eq("purpose", expectedPurpose)
     .gt("expires_at", new Date().toISOString())
     .select("profile_id");
   if (tokenError) return { error: "No se pudo validar el enlace. Intenta de nuevo." };

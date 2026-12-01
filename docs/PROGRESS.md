@@ -223,3 +223,25 @@ Con Supabase local iniciado: `SUPABASE_LOCAL_DIR=/ruta/al/proyecto scripts/dev-l
 - Esquema `wm` aislado (originalmente dentro de `crm_cubo_labs`; hoy producción WM vive en `cfggippjujceebovvhsa`).
 - Tasa BCV en vivo desde dolarapi (`/v1/dolares/oficial`, campo `promedio`).
 - Filtro global por sucursal en todo el sistema.
+
+
+## Correcciones de permisos y operaciones — 2026-12-01
+
+- Matriz: el servidor impide cambiar el propio rol (salvo Super Admin) y otorgar más acceso del
+  propio en cada módulo; la celda revierte al fallar.
+- Configuración: sin lectura sólo perfil/apariencia, más Catálogo para Inventario de edición;
+  no se consultan settings, auditoría, métodos de pago ni heartbeat. Edición del perfil propio
+  habilitada; acciones existentes limitadas a la fila de sesión.
+- Sucursales: responsable sin asignar es null, permisos en guardar/borrar, bloqueo de borrado por
+  ventas/inventario/perfiles/clientes/cierres y edición de Activa. Aviso al guardar y formulario
+  limpio al reabrir. Selectores existentes sin cambios.
+- Usuarios: las ventas como cajero o vendedor bloquean el borrado antes de tocar Auth.
+- POS: filtro is_active en v_inventory y tipo actualizado. Requiere la columna en la vista,
+  cuyo cambio de base de datos se gestiona por separado.
+- Variantes: duplicados sólo al crear o cambiar color/opción; permite editar importadas sin
+  maestros asignados.
+- Inventario: alta con insert y mensaje para 23505; cantidades enteras no negativas en servidor;
+  importación omite Stock vacío/no numérico. Aviso al ajustar.
+- Cashea: depósito explícito y finito; cero sigue permitido si se escribe.
+- Descargas con nombres genéricos y fecha; sin pestaña Equipos médicos. Más vendidos conserva
+  su orden por stock. Manuales actualizados y pruebas puras/acciones con dobles locales.

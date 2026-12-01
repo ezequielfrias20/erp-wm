@@ -98,9 +98,9 @@ Si el código secreto de un vendedor lo conoce alguien más, cámbialo:
 
 Sólo un Super Admin puede hacerlo. No se puede eliminar a un Super Admin ni a uno mismo.
 
-**Eliminar no se puede deshacer.** Se borran el perfil y su cuenta de acceso, y las ventas que
-registró o que se le atribuyeron dejan de mostrar su nombre. Si sólo quieres que deje de entrar,
-desactívalo (ver arriba).
+**Eliminar no se puede deshacer.** Se borran el perfil y su cuenta de acceso. Si tiene ventas
+registradas como cajero o vendedor, no se elimina nada y verás «No se puede eliminar: tiene ventas
+registradas. Desactívalo en su lugar.». Si sólo quieres que deje de entrar, desactívalo (ver arriba).
 
 1. En el detalle, toca **Eliminar usuario** (o **Eliminar** dentro de **Editar perfil**).
 2. Confirma «¿Eliminar a ___? Se eliminará su acceso al sistema.».
@@ -115,6 +115,7 @@ desactívalo (ver arriba).
 | «No se pudo enviar el correo: ___» | El correo no salió. | Revisa el correo de la persona e inténtalo de nuevo. Si se repite, avisa al soporte técnico. |
 | «Usuario actualizado, pero no se pudo invalidar su enlace de acceso: ___» | Cambiaste el correo, pero el enlace anterior podría seguir sirviendo. | Envía un enlace nuevo: eso anula el anterior. |
 | **Solo un Super Admin puede editar otro Super Admin.** | Intentaste cambiar a un Super Admin sin serlo. | Pídeselo a un Super Admin. |
+| **Solo un Super Admin puede enviar el acceso de otro Super Admin.** | Intentaste reenviar la invitación o restablecer el acceso de un Super Admin sin serlo. | Pídeselo a un Super Admin. |
 | **Solo un Super Admin puede eliminar usuarios.** | Tu rol no puede eliminar. | Desactiva el perfil o pídeselo a un Super Admin. |
 | **No puedes eliminar tu propio usuario.** | Nadie puede eliminarse a sí mismo. | Pídeselo a otro Super Admin. |
 | **No se puede eliminar un usuario Super Admin.** | Los Super Admin no se eliminan. | Cámbiale primero el rol, si de verdad debe irse. |

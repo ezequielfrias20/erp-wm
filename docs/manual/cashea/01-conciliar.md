@@ -74,7 +74,8 @@ Para registrar una venta con Cashea en el punto de venta, ver
 
 3. Arriba verás lo **Financiado por Cashea** y su **Equivalente** en bolívares.
 4. En **Monto depositado por Cashea (USD)** viene escrito el monto financiado. Cámbialo por lo
-   que realmente llegó al banco por esa orden.
+   que realmente llegó al banco por esa orden. El monto es obligatorio: si lo dejas vacío o no
+   es numérico, verás «Ingresa el monto depositado por Cashea.». Si corresponde cero, escribe **0**.
 5. Revisa la **Comisión Cashea**: se calcula sola como financiado menos depositado, con su
    porcentaje.
 6. Si quieres, anota en **Notas (opcional)** la referencia del depósito o el lote.

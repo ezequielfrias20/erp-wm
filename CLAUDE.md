@@ -125,6 +125,14 @@ handoff de diseño `World Medics ERP.dc.html` (claude.ai/design) **tal cual**.
     7 días (invitación) o 24 h (restablecer) y se gasta al usarse. Usuarios → «Restablecer acceso»
     (o «Reenviar invitación» si nunca entró) envía un enlace nuevo; cambiar el correo de un perfil
     invalida el anterior. Las invitaciones enviadas antes del despliegue dejan de servir: reenviarlas.
+27. `role_permissions_guard.sql` + `v_inventory_online_held.sql` + `online_orders_sale.sql`
+    (**pendiente** en fraric, pruebas y join; aplicar los tres en una transacción ANTES de
+    desplegar: el POS filtra `v_inventory.is_active` y sin la columna se queda sin productos) —
+    disparador en `wm.role_permissions`: un no Super Admin no toca su propio rol ni el de Super
+    Admin ni da más nivel del que tiene en el módulo (la app aplica la misma regla,
+    `lib/permissions-guard.ts`). `v_inventory.is_active` = variante y producto activos; el POS
+    sólo lista esos y `create_sale` rechaza productos desactivados salvo al convertir un pedido
+    online. Ya en bootstrap y `apply_pending.sh`. Prueba: `supabase/tests/role_permissions_guard_rollback.sql`.
 Bootstrap del admin (login) se hizo con `execute_sql` (crea `auth.users` + `auth.identities`).
 
 ### Modelo RLS

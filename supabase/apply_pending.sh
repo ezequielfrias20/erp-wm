@@ -85,6 +85,9 @@ run supabase/pos_clientes_vendedores.sql
 #     sin la tabla no se pueden enviar invitaciones ni activar cuentas.
 run supabase/profile_access_tokens.sql
 
+# 1d. Candado de la matriz de permisos (un no Super Admin no se da más acceso del que tiene).
+run supabase/role_permissions_guard.sql
+
 # 3. Índices compuestos + RPCs inventory_status_counts / report_payments / write_audit.
 #    Sin esto, el shell y Reportes corren por el camino de respaldo (mucho más lento).
 run supabase/performance_indexes.sql

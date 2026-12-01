@@ -719,6 +719,7 @@ export type OnlineHold = {
 }
 
 export type VInventory = {
+  is_active: boolean;
   id: string;
   variant_id: string;
   branch_id: string;

@@ -220,12 +220,13 @@ export function SucursalesView({
         </div>
         <div className="flex flex-col gap-3">
           {branches.map((b, i) => (
-            <div key={b.id} className="flex items-center gap-3">
+            <div key={b.id} className={cn("flex items-center gap-3", !b.is_active && "opacity-50")}>
               <span className="flex size-6 flex-none items-center justify-center rounded-lg bg-surface-2 text-[11.5px] font-bold text-text-2">
                 {i + 1}
               </span>
               <span className="w-28 flex-none text-[12.5px] font-medium text-foreground">
                 {b.city}
+                {!b.is_active && <span className="ml-1 text-[10px] text-text-3">Inactiva</span>}
               </span>
               <div className="h-2 flex-1 overflow-hidden rounded-full bg-surface-2">
                 <div
@@ -251,7 +252,7 @@ export function SucursalesView({
             key={b.id}
             onClick={() => setSelectedId(b.id)}
             data-active={b.id === selected?.id}
-            className="hoverlift rounded-2xl border border-border bg-card p-5 text-left shadow-card-sm data-[active=true]:ring-2 data-[active=true]:ring-brand"
+            className={cn("hoverlift rounded-2xl border border-border bg-card p-5 text-left shadow-card-sm data-[active=true]:ring-2 data-[active=true]:ring-brand", !b.is_active && "opacity-50")}
           >
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2.5">
@@ -264,6 +265,7 @@ export function SucursalesView({
                 <div>
                   <div className="text-[13.5px] font-bold text-foreground">
                     {b.city}
+                    {!b.is_active && <span className="ml-2 rounded bg-surface-2 px-1.5 py-0.5 text-[10px] font-medium text-text-3">Inactiva</span>}
                   </div>
                   <div className="text-[11.5px] text-text-3">
                     Resp. {b.manager_name ?? "—"}
@@ -293,7 +295,7 @@ export function SucursalesView({
         ))}
       </div>
 
-      {canEdit && (
+      {canEdit && formOpen && (
         <BranchForm
           open={formOpen}
           onOpenChange={setFormOpen}

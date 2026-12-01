@@ -28,6 +28,25 @@ describe("variantKey", () => {
 });
 
 describe("findDuplicate", () => {
+  it("permite editar variantes importadas sin cambiar sus maestros nulos", () => {
+    const existing = [
+      { id: "v1", colorId: null, optionValueId: null },
+      { id: "v2", colorId: null, optionValueId: null },
+    ];
+    expect(findDuplicate(existing, { ...existing[0] })).toBeNull();
+    expect(findDuplicate(existing, { colorId: null, optionValueId: null })).toBe(existing[0]);
+  });
+
+  it("comprueba duplicados al cambiar color u opción de una variante", () => {
+    const existing = [
+      { id: "v1", colorId: "rojo", optionValueId: "M" },
+      { id: "v2", colorId: "azul", optionValueId: "M" },
+      { id: "v3", colorId: "rojo", optionValueId: "L" },
+    ];
+    expect(findDuplicate(existing, { ...existing[0], colorId: "azul" })).toBe(existing[1]);
+    expect(findDuplicate(existing, { ...existing[0], optionValueId: "L" })).toBe(existing[2]);
+  });
+
   it("encuentra la misma combinación con opción null", () => {
     const existing = [{ id: "v1", colorId: "rojo", optionValueId: null }];
     expect(findDuplicate(existing, { colorId: "rojo", optionValueId: null })).toBe(existing[0]);

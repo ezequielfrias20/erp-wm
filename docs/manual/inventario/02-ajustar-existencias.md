@@ -47,9 +47,7 @@ En los dos casos escribes la cantidad final que debe quedar, no cuánto sumar o 
      tienda online.
 6. Toca **Guardar inventario**. Verás «Inventario registrado» y la fila aparece en la lista.
 
-> **Ojo:** si esa variante ya tenía registro en esa sucursal, **Agregar inventario** lo
-> reemplaza con lo que escribiste (stock, reservado y mínimo). Para corregir una fila que ya está
-> en la lista, usa mejor **Ajustar inventario**.
+Si esa variante ya tiene registro en esa sucursal, verás "Ese producto ya tiene inventario en esta sucursal. Usa «Ajustar inventario» para cambiarlo.". Sus cantidades se conservan.
 
 ## Corregir una fila de la lista
 
@@ -65,7 +63,7 @@ En los dos casos escribes la cantidad final que debe quedar, no cuánto sumar o 
      si había 10 y llegaron 6, escribe 16.
    - **Reservado**: anotación, como en el alta.
    - **Mínimo**: el nivel por debajo del cual quieres que avise.
-4. Toca **Guardar**. El diálogo se cierra y la fila muestra los valores nuevos.
+4. Toca **Guardar**. Verás «Inventario actualizado», el diálogo se cierra y la fila muestra los valores nuevos.
 
 ## Qué pasa después
 
@@ -87,3 +85,6 @@ En los dos casos escribes la cantidad final que debe quedar, no cuánto sumar o 
 | **No puedes modificar inventario de otra sucursal.** | Intentaste ajustar una fila de otra sucursal. | Pide el ajuste a alguien de esa sucursal. |
 | **No tienes permiso para editar inventario.** | Tu rol sólo puede ver el inventario. | Pide el ajuste a quien tenga permiso. |
 | **Debes iniciar sesión.** | La sesión venció. | Vuelve a entrar y repite el cambio. |
+
+Stock, reservado y mínimo deben ser enteros de 0 en adelante. Si envías negativos, decimales
+o valores no numéricos, verás «Las cantidades deben ser números enteros mayores o iguales a 0.».

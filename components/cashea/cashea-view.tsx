@@ -1,5 +1,7 @@
 "use client";
 
+import { settledAmountError } from "@/lib/cashea-settlement";
+
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -416,7 +418,7 @@ function SettleModal({
 
   function confirm() {
     if (!order) return;
-    if (!(settled >= 0)) {
+    if (settledAmountError(settledAmount)) {
       toast.error("Ingresa el monto depositado por Cashea.");
       return;
     }

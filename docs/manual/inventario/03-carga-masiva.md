@@ -29,7 +29,7 @@ hoja.
 
 ## Pasos
 
-1. En **Inventario**, toca **Plantilla**. Se descarga un archivo `.xlsx` con una hoja llamada
+1. En **Inventario**, toca **Plantilla**. Se descarga `plantilla-inventario.xlsx` con una hoja llamada
    «Inventario» y estas columnas:
 
    | Columna | Qué escribir |
@@ -46,7 +46,8 @@ hoja.
    Excel lo rechaza con «Valor no válido». No cambies el nombre de la hoja ni el de las columnas.
    - Si dejas vacíos **Reservado** o **Mínimo**, se conserva el valor que ya tenía (o 0 si es
      nuevo).
-   - Si dejas vacío **Stock**, la existencia queda en **0**. No dejes filas a medias.
+   - Si dejas vacío **Stock** o escribes un valor no numérico, la fila se omite y no cambia la existencia.
+     Para dejarla en cero escribe **0**.
    - No repitas la misma variante en la misma sucursal, ni con su SKU actual y su SKU anterior: el
      archivo entero se rechaza.
 3. Guarda el archivo.
@@ -66,7 +67,9 @@ hoja.
 - **Omitidas:** filas cuyo SKU no existe, cuya sucursal no se reconoce o que son de una sucursal
   que no es la tuya. Esas filas no cambian nada. El aviso no dice cuáles fueron: si hay omitidas,
   revisa el archivo con calma (SKU bien escrito, sucursal de la lista) y vuelve a subir sólo esas.
-- Los números negativos se toman como 0 y los decimales se recortan.
+- Stock, reservado y mínimo deben ser enteros de 0 en adelante. Los negativos, decimales y valores
+  no numéricos en reservado o mínimo rechazan la importación con «Las cantidades deben ser números
+  enteros mayores o iguales a 0.». Las filas con Stock vacío o no numérico se cuentan como omitidas.
 - La importación queda registrada en la sección **Auditoría** de Configuración.
 
 ## SKU anteriores

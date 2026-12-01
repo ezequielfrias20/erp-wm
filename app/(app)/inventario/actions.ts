@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { audit } from "@/lib/audit";
+import { inventoryQuantitiesError } from "@/lib/inventory-quantities";
 import { getSession } from "@/lib/queries/session";
 import { getActiveBranchId, getProfileBranchScope } from "@/lib/branch";
 import { canEdit, canView } from "@/lib/permissions";
@@ -17,11 +18,6 @@ import {
 
 export type FormState = { error?: string; ok?: boolean } | null;
 
-function stockNumber(value: FormDataEntryValue | null): number {
-  const parsed = Number(value ?? 0);
-  return Number.isFinite(parsed) ? Math.max(0, Math.trunc(parsed)) : 0;
-}
-
 export async function createStockEntry(
   _prev: FormState,
   formData: FormData,
@@ -31,9 +27,11 @@ export async function createStockEntry(
   if (!variantId) return { error: "Selecciona un producto." };
   if (!branchId) return { error: "Selecciona una sucursal." };
 
-  const quantity = stockNumber(formData.get("quantity"));
-  const reserved = stockNumber(formData.get("reserved"));
-  const min_stock = stockNumber(formData.get("min_stock"));
+  const quantity = Number(formData.get("quantity") ?? 0);
+  const reserved = Number(formData.get("reserved") ?? 0);
+  const min_stock = Number(formData.get("min_stock") ?? 0);
+  const quantitiesError = inventoryQuantitiesError(quantity, reserved, min_stock);
+  if (quantitiesError) return { error: quantitiesError };
 
   const session = await getSession();
   if (!session) return { error: "Debes iniciar sesión." };
@@ -66,16 +64,16 @@ export async function createStockEntry(
   if (!variant) return { error: "La variante seleccionada no existe." };
   if (!branch) return { error: "La sucursal seleccionada no existe." };
 
-  const { error } = await supabase.from("inventory").upsert(
-    {
-      variant_id: variantId,
-      branch_id: branchId,
-      quantity,
-      reserved,
-      min_stock,
-    },
-    { onConflict: "variant_id,branch_id" },
-  );
+  const { error } = await supabase.from("inventory").insert({
+    variant_id: variantId,
+    branch_id: branchId,
+    quantity,
+    reserved,
+    min_stock,
+  });
+  if (error?.code === "23505") {
+    return { error: "Ese producto ya tiene inventario en esta sucursal. Usa «Ajustar inventario» para cambiarlo." };
+  }
   if (error) return { error: error.message };
 
   await audit(
@@ -97,6 +95,8 @@ export async function updateStock(
   const quantity = Number(formData.get("quantity") ?? 0);
   const reserved = Number(formData.get("reserved") ?? 0);
   const min_stock = Number(formData.get("min_stock") ?? 0);
+  const quantitiesError = inventoryQuantitiesError(quantity, reserved, min_stock);
+  if (quantitiesError) return { error: quantitiesError };
   const sku = String(formData.get("sku") ?? "");
 
   const session = await getSession();
@@ -134,7 +134,7 @@ export type ImportRow = {
   row?: number;
   sku: string;
   branch: string;
-  quantity: number;
+  quantity: number | null;
   reserved?: number | null;
   min_stock?: number | null;
 };
@@ -149,6 +149,13 @@ export async function importInventory(rows: ImportRow[]): Promise<ImportResult> 
   if (!canEdit(session.permissions, "Inventario")) {
     return { error: "No tienes permiso para importar inventario." };
   }
+
+  const stockRows = rows.filter((row) => typeof row.quantity === "number" && Number.isFinite(row.quantity));
+  for (const row of stockRows) {
+    const quantitiesError = inventoryQuantitiesError(row.quantity, row.reserved ?? 0, row.min_stock ?? 0);
+    if (quantitiesError) return { error: quantitiesError };
+  }
+  if (!stockRows.length) return { imported: 0, skipped: rows.length };
 
   const supabase = await createClient();
 
@@ -175,9 +182,6 @@ export async function importInventory(rows: ImportRow[]): Promise<ImportResult> 
     bMap.set(b.code.toLowerCase(), b.id);
   }
 
-  const num = (v: number | null | undefined): number | null =>
-    v == null || !Number.isFinite(v) ? null : Math.max(0, Math.trunc(v));
-
   // La fila del archivo (`row`) sólo se usa para los mensajes; el cruce interno usa la posición
   // en el arreglo, que la calcula el servidor.
   const rowLabel = (row: ImportRow, index: number) =>
@@ -188,7 +192,7 @@ export async function importInventory(rows: ImportRow[]): Promise<ImportResult> 
     label: rowLabel(row, index),
     branchId: bMap.get(String(row.branch).trim().toLowerCase()),
   }));
-  const matchedBranches = numberedRows.filter((row) => row.branchId);
+  const matchedBranches = numberedRows.filter((row) => row.branchId && typeof row.quantity === "number" && Number.isFinite(row.quantity));
   const resolution = resolveImportSkus(
     matchedBranches.map((row) => ({ row: row.index, sku: row.sku, branch: row.branchId! })),
     variantBySku,
@@ -221,9 +225,9 @@ export async function importInventory(rows: ImportRow[]): Promise<ImportResult> 
     .map((row) => ({
       variant_id: variantIdByIndex.get(row.index)!,
       branch_id: row.branchId!,
-      quantity: Number.isFinite(row.quantity) ? Math.max(0, Math.trunc(row.quantity)) : 0,
-      reserved: num(row.reserved),
-      min_stock: num(row.min_stock),
+      quantity: row.quantity!,
+      reserved: row.reserved ?? null,
+      min_stock: row.min_stock ?? null,
     }));
 
   const skipped = rows.length - resolved.length;

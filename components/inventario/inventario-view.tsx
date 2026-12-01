@@ -1,5 +1,8 @@
 "use client";
 
+import { format } from "date-fns";
+import { parseImportStock } from "@/lib/inventory-quantities";
+
 import { useMemo, useState, useActionState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { useFormStatus } from "react-dom";
@@ -65,7 +68,6 @@ const TABS = [
   "Todos los productos",
   "Stock bajo",
   "Agotados",
-  "Equipos médicos",
   "Más vendidos",
 ] as const;
 
@@ -159,8 +161,6 @@ export function InventarioView({
     let list = rows;
     if (tab === "Stock bajo") list = list.filter((r) => r.estado === "Stock bajo");
     else if (tab === "Agotados") list = list.filter((r) => r.estado === "Agotado");
-    else if (tab === "Equipos médicos")
-      list = list.filter((r) => r.category === "Equipos médicos");
     else if (tab === "Más vendidos")
       list = [...list].sort((a, b) => b.quantity - a.quantity);
     if (cat) list = list.filter((r) => r.category === cat);
@@ -211,7 +211,7 @@ export function InventarioView({
           ],
         },
       ]);
-      downloadBlob(blob, "plantilla-inventario-world-medics.xlsx");
+      downloadBlob(blob, "plantilla-inventario.xlsx");
     } catch (e) {
       toast.error("No se pudo generar la plantilla.");
       console.error(e);
@@ -250,7 +250,7 @@ export function InventarioView({
           })),
         },
       ]);
-      downloadBlob(blob, "inventario-world-medics.xlsx");
+      downloadBlob(blob, `inventario-${format(new Date(), "yyyy-MM-dd")}.xlsx`);
     } catch (e) {
       toast.error("No se pudo exportar.");
       console.error(e);
@@ -623,7 +623,7 @@ function parseInventoryCsv(text: string): ImportRow[] {
       row,
       sku: cleanSku(c[cols.sku]),
       branch: c[cols.branch],
-      quantity: Number(c[cols.qty] ?? 0),
+      quantity: parseImportStock(c[cols.qty]),
       reserved: optNum(c, cols.res),
       min_stock: optNum(c, cols.min),
     }));
@@ -651,7 +651,7 @@ function ImportDialog({
           row: index + 2,
           sku: cleanSku(r[INV_COLS.sku] ?? r["SKU"] ?? ""),
           branch: r[INV_COLS.branch] ?? "",
-          quantity: Number(r[INV_COLS.stock] ?? 0),
+          quantity: parseImportStock(r[INV_COLS.stock]),
           reserved: r[INV_COLS.reserved] !== "" && r[INV_COLS.reserved] != null ? Number(r[INV_COLS.reserved]) : null,
           min_stock: r[INV_COLS.min] !== "" && r[INV_COLS.min] != null ? Number(r[INV_COLS.min]) : null,
         }));
@@ -704,7 +704,7 @@ function ImportDialog({
             Descarga la <strong>Plantilla</strong> (.xlsx con listas de SKU y sucursal) o
             usa un CSV con columnas{" "}
             <code className="text-text-2">sku, sucursal, stock, reservado, minimo</code>. La
-            sucursal puede ser la ciudad o el código (CCS, VLN…); reservado y mínimo son
+            sucursal puede ser la ciudad o el código de la sucursal; reservado y mínimo son
             opcionales.
           </p>
           <input
@@ -735,7 +735,7 @@ function ImportDialog({
               value={text}
               onChange={(e) => setText(e.target.value)}
               rows={7}
-              placeholder={"sku,sucursal,stock,reservado,minimo\nSCB-AZ-M,Caracas,40,5,12\nBAT-BL-M,VLN,25,0,20"}
+              placeholder={"sku,sucursal,stock,reservado,minimo\nSKU-001,SUC1,40,5,12\nSKU-002,SUC2,25,0,20"}
               className="font-mono text-[12px]"
             />
           )}
@@ -978,11 +978,11 @@ function AddStockDialog({
                 ))}
               </select>
             </div>
-            <Fld label="Stock inicial" name="quantity" type="number" min={0} defaultValue={0} />
+            <Fld label="Stock inicial" name="quantity" type="number" min={0} step={1} defaultValue={0} />
           </div>
           <div className="grid grid-cols-2 gap-3">
-            <Fld label="Reservado" name="reserved" type="number" min={0} defaultValue={0} />
-            <Fld label="Mínimo" name="min_stock" type="number" min={0} defaultValue={0} />
+            <Fld label="Reservado" name="reserved" type="number" min={0} step={1} defaultValue={0} />
+            <Fld label="Mínimo" name="min_stock" type="number" min={0} step={1} defaultValue={0} />
           </div>
           {selected && (
             <div className="rounded-lg bg-surface-2 px-3 py-2 text-[12.5px]">
@@ -1034,7 +1034,10 @@ function StockDialog({
     null,
   );
   useEffect(() => {
-    if (state?.ok) onClose();
+    if (state?.ok) {
+      toast.success("Inventario actualizado");
+      onClose();
+    }
   }, [state, onClose]);
 
   return (
@@ -1053,9 +1056,9 @@ function StockDialog({
             </div>
           </div>
           <div className="grid grid-cols-3 gap-3">
-            <Fld label="Stock" name="quantity" type="number" defaultValue={row.quantity} />
-            <Fld label="Reservado" name="reserved" type="number" defaultValue={row.reserved} />
-            <Fld label="Mínimo" name="min_stock" type="number" defaultValue={row.min_stock} />
+            <Fld label="Stock" name="quantity" type="number" min={0} step={1} defaultValue={row.quantity} />
+            <Fld label="Reservado" name="reserved" type="number" min={0} step={1} defaultValue={row.reserved} />
+            <Fld label="Mínimo" name="min_stock" type="number" min={0} step={1} defaultValue={row.min_stock} />
           </div>
           {state?.error && (
             <p className="rounded-lg bg-danger-soft px-3 py-2 text-[12.5px] text-danger">

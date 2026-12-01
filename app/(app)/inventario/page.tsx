@@ -63,7 +63,7 @@ export default async function InventarioPage() {
       rows={rows}
       categories={categories.sort()}
       brands={brands.sort()}
-      branchLabel={branchRow.data?.city ?? "5 sucursales"}
+      branchLabel={branchRow.data?.city ?? "Todas las sucursales"}
       canEdit={canEdit(session.permissions, "Inventario")}
     />
   );

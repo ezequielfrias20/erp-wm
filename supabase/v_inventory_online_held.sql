@@ -25,7 +25,9 @@ select i.id,
       else 'En stock'::text
     end as estado,
     i.quantity::numeric * pv.cost as stock_value,
-    coalesce(holds.online_held, 0)::int as online_held
+    coalesce(holds.online_held, 0)::int as online_held,
+    -- Vendible: variante y producto activos. El POS sólo lista estas filas.
+    (pv.is_active and p.is_active) as is_active
 from wm.inventory i
 join wm.product_variants pv on pv.id = i.variant_id
 join wm.products p on p.id = pv.product_id

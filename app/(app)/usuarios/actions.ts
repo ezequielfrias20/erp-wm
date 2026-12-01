@@ -8,13 +8,14 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { audit } from "@/lib/audit";
 import { canEdit } from "@/lib/permissions";
+import { permissionChangeError } from "@/lib/permissions-guard";
 import { getSession } from "@/lib/queries/session";
 import {
   buildUserInviteEmailHtml,
   buildUserInviteEmailText,
   userAccessEmailCopy,
 } from "@/lib/user-invite-email";
-import type { Profile, Role, UserStatus } from "@/lib/database.types";
+import type { ModuleName, Profile, Role, UserStatus } from "@/lib/database.types";
 import { DEFAULT_SYSTEM_NAME } from "@/lib/brand-defaults";
 import {
   accessTokenExpiry,
@@ -53,6 +54,16 @@ async function appOrigin() {
     process.env.NEXT_PUBLIC_SITE_URL ??
     process.env.APP_URL;
   if (configured) return configured.replace(/\/$/, "");
+
+  // Vercel publica el dominio de producción del proyecto: no viene de la petición.
+  const vercelProduction = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+  if (vercelProduction) return `https://${vercelProduction.replace(/\/$/, "")}`;
+
+  // Los enlaces de acceso llevan un código de un solo uso: en producción no se arman con el
+  // dominio que diga la petición (un encabezado falseado mandaría el código a otro sitio).
+  if (process.env.NODE_ENV === "production") {
+    throw new Error("Configura NEXT_PUBLIC_APP_URL con la dirección de la app para enviar enlaces de acceso.");
+  }
 
   const h = await headers();
   const host = h.get("x-forwarded-host") ?? h.get("host");
@@ -408,6 +419,16 @@ export async function deleteUser(id: string): Promise<FormState> {
     return { error: "No se puede eliminar un usuario Super Admin." };
   }
 
+  const { data: sales, error: salesError } = await supabase
+    .from("sales")
+    .select("id")
+    .or(`user_id.eq.${target.id},seller_id.eq.${target.id}`)
+    .limit(1);
+  if (salesError) return { error: salesError.message };
+  if (sales?.length) {
+    return { error: "No se puede eliminar: tiene ventas registradas. Desactívalo en su lugar." };
+  }
+
   if (target.user_id) {
     const admin = createAdminClient();
     const { error: authError } = await admin.auth.admin.deleteUser(target.user_id);
@@ -436,6 +457,10 @@ export async function resendUserInvite(id: string): Promise<FormState> {
     .maybeSingle();
   if (error) return { error: error.message };
   if (!profile) return { error: "Usuario no encontrado." };
+  // Mismo candado que editar o eliminar: sólo un Super Admin gestiona el acceso de otro.
+  if (profile.role === "Super Admin" && access.session.profile.role !== "Super Admin") {
+    return { error: "Solo un Super Admin puede enviar el acceso de otro Super Admin." };
+  }
   if (profile.status !== "Activo") {
     return { error: "Activa el usuario antes de reenviar la invitación." };
   }
@@ -508,9 +533,14 @@ export async function setPermission(
 ): Promise<FormState> {
   const access = await assertCanManageUsers();
   if ("error" in access) return { error: access.error };
-  if (role === "Super Admin" && access.session.profile.role !== "Super Admin") {
-    return { error: "Solo un Super Admin puede cambiar permisos de Super Admin." };
-  }
+  const permissionError = permissionChangeError({
+    actorRole: access.session.profile.role,
+    actorLevelInModule: access.session.permissions[module as ModuleName] ?? 0,
+    targetRole: role,
+    newLevel: level,
+    module,
+  });
+  if (permissionError) return { error: permissionError };
 
   const supabase = await createClient();
   const { error } = await supabase

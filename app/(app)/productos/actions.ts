@@ -319,12 +319,14 @@ export async function saveVariant(
   const cost = Number(formData.get("cost") ?? 0);
   if (!Number.isFinite(price) || price < 0 || !Number.isFinite(cost) || cost < 0) return { error: "El precio y el costo deben ser números no negativos." };
 
-  const existing = await fetchAllRows<{ id: string; sku: string; color_id: string | null; option_value_id: string | null }>((from, to) =>
-    supabase.from("product_variants").select("id, sku, color_id, option_value_id").eq("product_id", productId).order("id").range(from, to));
-  const duplicate = findDuplicate(existing.map((variant) => ({
-    id: variant.id, sku: variant.sku, colorId: variant.color_id, optionValueId: variant.option_value_id,
-  })), { id: id || undefined, colorId, optionValueId });
-  if (duplicate) return { error: `Ya existe una variante con ese color y opción: ${duplicate.sku}.` };
+  if (mastersChanged) {
+    const existing = await fetchAllRows<{ id: string; sku: string; color_id: string | null; option_value_id: string | null }>((from, to) =>
+      supabase.from("product_variants").select("id, sku, color_id, option_value_id").eq("product_id", productId).order("id").range(from, to));
+    const duplicate = findDuplicate(existing.map((variant) => ({
+      id: variant.id, sku: variant.sku, colorId: variant.color_id, optionValueId: variant.option_value_id,
+    })), { id: id || undefined, colorId, optionValueId });
+    if (duplicate) return { error: `Ya existe una variante con ese color y opción: ${duplicate.sku}.` };
+  }
 
   if (!sku) sku = current ? normalizeSku(current.sku) : await generateSku(supabase, productId);
   const { data: alias, error: aliasError } = await supabase.from("variant_sku_aliases").select("sku").eq("sku", sku).maybeSingle();

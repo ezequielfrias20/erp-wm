@@ -13,6 +13,8 @@ export function findDuplicate<T extends { id: string; colorId: string | null; op
   existing: T[],
   candidate: { id?: string; colorId: string | null; optionValueId: string | null },
 ): T | null {
+  const current = existing.find((variant) => variant.id === candidate.id) ?? null;
+  if (current && !variantMastersChanged(current, candidate)) return null;
   const key = variantKey(candidate.colorId, candidate.optionValueId);
   return existing.find((variant) => variant.id !== candidate.id && variantKey(variant.colorId, variant.optionValueId) === key) ?? null;
 }

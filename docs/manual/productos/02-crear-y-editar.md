@@ -75,7 +75,7 @@ borra.
 ### Estado
 
 - **Activo**: apágalo cuando el producto se descontinúe. Un producto inactivo no se publica en
-  la tienda online, no sale en el catálogo con fotos y no cuenta en **Incompletos** ni en
+  la tienda online ni en el punto de venta, no sale en el catálogo con fotos y no cuenta en **Incompletos** ni en
   **Faltan fotos**.
 - **Visible en catálogo**: apágalo para que el producto no se publique en la tienda online
   aunque esté activo y completo.
@@ -145,6 +145,10 @@ variante** y carga sus existencias en Inventario.
 
 Para retirar una variante sin borrarla, apaga **Activa** y guarda: la fila queda como
 **Inactiva** y la variante deja de publicarse en la tienda online.
+
+Si editas una variante importada y conservas su color y opción, puedes guardar aunque otras
+variantes también tengan ambos campos sin asignar. Al crear o cambiar color u opción se sigue
+comprobando que no exista otra variante con esa combinación.
 
 ## Cómo se arma el SKU
 

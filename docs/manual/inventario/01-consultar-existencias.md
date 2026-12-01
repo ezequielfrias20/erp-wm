@@ -41,6 +41,7 @@ Sirve para revisar qué reponer y para saber qué se puede vender.
    - **Todos los productos**: todo el inventario.
    - **Stock bajo**: sólo lo que está por debajo del mínimo.
    - **Agotados**: sólo lo que tiene 0 unidades.
+   - **Más vendidos**: actualmente ordena por mayor stock, no por ventas.
 
 4. **Busca.** Escribe en **Buscar por nombre, SKU, talla, color, modelo…**. También encuentra
    productos por su código anterior (si lo tenía), por categoría, marca, sucursal o estado.

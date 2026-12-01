@@ -35,7 +35,7 @@ de la pantalla **Usuarios**.
 | **Sucursales** | Consultar sucursales. | Crear y editar sucursales y activar «Vende online». |
 | **Usuarios** | Ver la lista de usuarios y la matriz. | Dar de alta, editar, invitar y cambiar la matriz. |
 | **Reportes** | Consultar reportes y el módulo **Cashea**. | Conciliar los depósitos de Cashea. |
-| **Configuración** | Ver **Configuración** en el menú. | Cambiar los datos de la empresa, la marca, los métodos de pago y la tienda online. |
+| **Configuración** | Ver todas las secciones de **Configuración**. | Cambiar los datos de la empresa, la marca, los métodos de pago y la tienda online. |
 
 ## Los roles por defecto
 
@@ -76,8 +76,9 @@ usuarios Super Admin, eliminar usuarios y cambiar los permisos de su propia colu
 
 ## Consejos
 
-- **No te quites el acceso a Usuarios.** Si le quitas a tu propio rol el **Control total** en
-  Usuarios, ya no podrás volver a cambiar la matriz: tendrá que hacerlo un Super Admin.
+- Si no eres Super Admin, no puedes cambiar los permisos de tu propio rol ni dar a otro rol más
+  acceso del que tienes en ese módulo. Pide esos cambios a un Super Admin.
+- Un Super Admin sí puede cambiar su propia columna: evita quitarte el acceso a Usuarios.
 - **Cuidado con Ventas.** Dar o quitar el **Control total** de Ventas a un rol cambia quién aparece
   en la lista **Vendedor** del punto de venta.
 - Cambia los permisos fuera de las horas de más trabajo: afectan a todos los de ese rol al mismo
@@ -87,6 +88,13 @@ usuarios Super Admin, eliminar usuarios y cambiar los permisos de su propia colu
 
 | Aviso | Qué significa | Qué hacer |
 |---|---|---|
-| **Solo un Super Admin puede cambiar permisos de Super Admin.** | Tocaste la columna Super Admin sin serlo. | Recarga la página: el permiso no cambió. |
-| **No se pudo actualizar el permiso.** | El cambio no se guardó. | Recarga la página para ver el valor real y vuelve a intentarlo. |
+| **Solo un Super Admin puede cambiar permisos de Super Admin.** | Tocaste la columna Super Admin sin serlo. | La casilla vuelve al valor anterior; pide el cambio a un Super Admin. |
+| **No se pudo actualizar el permiso.** | El cambio no se guardó. | La casilla vuelve al valor anterior; vuelve a intentarlo. |
 | Las casillas no responden. | Tu rol sólo puede ver la matriz. | Pide el cambio a un administrador. |
+
+Sin permiso de lectura en Configuración puedes entrar desde **Mi perfil** del menú de usuario:
+sólo verás **Mi perfil** y **Apariencia**. Si puedes editar Inventario, también verás **Catálogo**.
+
+Al intentar cambiar tu propia columna verás «No puedes cambiar los permisos de tu propio rol.».
+Si intentas dar más acceso del que tienes, el aviso indica el módulo que supera tu acceso.
+La casilla vuelve al valor anterior.

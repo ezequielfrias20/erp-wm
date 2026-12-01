@@ -96,6 +96,7 @@ export default async function VentasPage({ searchParams }: {
             .select(
               "product_id, variant_id, sku, product_name, category, brand, price, cost, color, color_hex, size, quantity, online_held",
             )
+            .eq("is_active", true)
             .eq("branch_id", branchId)
             .gt("quantity", 0)
             .order("product_name")

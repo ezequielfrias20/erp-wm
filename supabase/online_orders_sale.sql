@@ -39,6 +39,7 @@ declare
   v_total numeric := 0;
   v_sale wm.sales;
   v_method text;
+  v_inactive text;
   v_seller uuid;
   v_seller_commission_pct numeric := 2;
   v_npay int := coalesce(pg_catalog.jsonb_array_length(p_payments), 0);
@@ -83,6 +84,20 @@ begin
    limit 1;
   if v_seller is null then
     raise exception 'El vendedor seleccionado no es válido o está inactivo';
+  end if;
+
+  -- Un producto o variante desactivado no se vende en caja. La conversión de un pedido
+  -- online queda exenta: ese producto ya se le prometió al cliente cuando estaba activo.
+  if p_online_order_id is null then
+    select pg_catalog.string_agg(distinct p.name, ', ')
+      into v_inactive
+      from pg_catalog.jsonb_array_elements(p_items) as item
+      join wm.product_variants pv on pv.id = (item->>'variant_id')::uuid
+      join wm.products p on p.id = pv.product_id
+     where not (pv.is_active and p.is_active);
+    if v_inactive is not null then
+      raise exception 'No se puede vender un producto desactivado: %', v_inactive;
+    end if;
   end if;
 
   if p_online_order_id is not null then
