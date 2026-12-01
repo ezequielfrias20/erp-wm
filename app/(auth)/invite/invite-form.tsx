@@ -9,7 +9,7 @@ import {
 } from "@/components/auth/auth-fields";
 import { acceptInvite, type AuthState } from "../actions";
 
-export function InviteForm({ initialEmail = "" }: { initialEmail?: string }) {
+export function InviteForm({ initialEmail = "", token }: { initialEmail?: string; token: string }) {
   const [state, formAction] = useActionState<AuthState, FormData>(
     acceptInvite,
     null,
@@ -19,6 +19,7 @@ export function InviteForm({ initialEmail = "" }: { initialEmail?: string }) {
 
   return (
     <form action={formAction} className="flex flex-col gap-5">
+      <input type="hidden" name="token" value={token} />
       <AuthField
         label="Correo de la invitación"
         name="email"

@@ -487,6 +487,14 @@ export type Heartbeat = {
   beats: number;
 };
 
+export type ProfileAccessToken = {
+  profile_id: string;
+  token_hash: string;
+  purpose: "invite" | "reset";
+  expires_at: string;
+  created_at: string;
+};
+
 export type DailyClosure = {
   id: string;
   branch_id: string;
@@ -851,6 +859,7 @@ export type Database = {
       sale_items: Tbl<SaleItem>;
       daily_closures: Tbl<DailyClosure>;
       heartbeat: Tbl<Heartbeat>;
+      profile_access_tokens: Tbl<ProfileAccessToken>;
       sale_payments: Tbl<SalePayment>;
       cashea_orders: Tbl<CasheaOrder>;
       purchase_orders: Tbl<PurchaseOrder>;

@@ -156,6 +156,12 @@ export function UsuariosView({
   }
 
   function onResendInvite(u: UserRow) {
+    if (
+      u.user_id &&
+      !confirm(
+        `¿Enviar a ${u.full_name} un enlace para definir una contraseña nueva? Su contraseña actual seguirá sirviendo hasta que use el enlace.`,
+      )
+    ) return;
     startTransition(async () => {
       try {
         const res = await resendUserInvite(u.id);
@@ -480,7 +486,8 @@ export function UsuariosView({
                     }
                     className="font-semibold"
                   >
-                    <Send className="size-4" /> Reenviar acceso
+                    <Send className="size-4" />
+                    {drawerUser.user_id ? "Restablecer acceso" : "Reenviar invitación"}
                   </Button>
                   {canEditUser(drawerUser) && (
                     <Button

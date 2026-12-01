@@ -118,6 +118,13 @@ handoff de diseño `World Medics ERP.dc.html` (claude.ai/design) **tal cual**.
     en `Clientes` 2). `create_sale` acepta como vendedor a cualquier perfil activo cuyo rol tenga
     `Ventas` 2 (el POS lista los mismos); sólo el rol Vendedor cobra comisión (los demás, 0 %).
     Ya en bootstrap y `apply_pending.sh`. Prueba: `supabase/tests/pos_clientes_vendedores_rollback.sql`.
+26. `profile_access_tokens.sql` (aplicada con psql el 2026-12-01 en fraric, pruebas y join; ya en
+    bootstrap y `apply_pending.sh`) — códigos de un solo uso para `/invite`. Antes bastaba el correo de un usuario activo
+    para fijarle una contraseña nueva (toma de cuentas). Ahora el enlace del correo lleva un código
+    (`lib/access-tokens.ts`; la tabla guarda su SHA-256, sólo `service_role` la lee) que caduca en
+    7 días (invitación) o 24 h (restablecer) y se gasta al usarse. Usuarios → «Restablecer acceso»
+    (o «Reenviar invitación» si nunca entró) envía un enlace nuevo; cambiar el correo de un perfil
+    invalida el anterior. Las invitaciones enviadas antes del despliegue dejan de servir: reenviarlas.
 Bootstrap del admin (login) se hizo con `execute_sql` (crea `auth.users` + `auth.identities`).
 
 ### Modelo RLS
@@ -379,7 +386,8 @@ sin parpadeo) vía `getBranding()` (`lib/queries/branding.ts`, cacheado por requ
 - Supabase (panel, no código): ver `docs/PRIMER-INGRESO.md §5` — confirmación de correo
   off o SMTP, registro Auth habilitado, y activar **"Leaked password protection"** (advisor WARN).
 - Cambio de contraseña dentro del ERP aún no está cableado (la sección Seguridad de
-  Configuración es informativa); usar Supabase → Auth → Users o reset por correo (SMTP).
+  Configuración es informativa). Para recuperar el acceso: Usuarios → «Restablecer acceso» envía
+  un enlace de un solo uso (24 h) al correo del usuario.
 - Si PostgREST dejara de ver `wm` tras un cambio de plataforma: añadir `wm` en
   Dashboard → API → Exposed schemas (fallback de la exposición por SQL).
 - Reportes: el desglose por método usa `wm.sale_payments`; las ventas previas a esa tabla

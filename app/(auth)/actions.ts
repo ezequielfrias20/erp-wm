@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { invalidateSessionCache } from "@/lib/queries/session";
+import { hashAccessToken, isAccessTokenShape } from "@/lib/access-tokens";
 
 export type AuthState = { error?: string; ok?: string } | null;
 
@@ -61,6 +62,10 @@ export async function signIn(
   redirect("/dashboard");
 }
 
+/** Mismo mensaje para correo desconocido, código ajeno o caducado: no revela qué falló. */
+const INVALID_ACCESS_LINK =
+  "El enlace no es válido o ya caducó. Pide a un administrador que te envíe uno nuevo.";
+
 export async function acceptInvite(
   _prev: AuthState,
   formData: FormData,
@@ -68,10 +73,14 @@ export async function acceptInvite(
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
   const password = String(formData.get("password") ?? "");
   const confirm = String(formData.get("confirm") ?? "");
+  const token = formData.get("token");
   if (!email) return { error: "Ingresa el correo de tu invitación." };
   if (password.length < 8)
     return { error: "La contraseña debe tener al menos 8 caracteres." };
   if (password !== confirm) return { error: "Las contraseñas no coinciden." };
+  // Sin el código del correo no se crea ni se cambia ninguna contraseña: antes bastaba
+  // con conocer el correo de un usuario activo para quedarse con su cuenta.
+  if (!isAccessTokenShape(token)) return { error: INVALID_ACCESS_LINK };
 
   const admin = createAdminClient();
   const { data: profile, error: profileError } = await admin
@@ -81,11 +90,20 @@ export async function acceptInvite(
     .maybeSingle();
   if (profileError) return { error: profileError.message };
   if (!profile || profile.status !== "Activo" || !profile.system_access || !profile.email) {
-    return {
-      error:
-        "No encontramos una invitación activa para este correo. Contacta a un administrador.",
-    };
+    return { error: INVALID_ACCESS_LINK };
   }
+
+  // Comprobar y gastar el código en un solo paso: si dos envíos llegan a la vez, sólo
+  // uno lo borra. Si algo falla después, hace falta un enlace nuevo.
+  const { data: consumed, error: tokenError } = await admin
+    .from("profile_access_tokens")
+    .delete()
+    .eq("profile_id", profile.id)
+    .eq("token_hash", hashAccessToken(token))
+    .gt("expires_at", new Date().toISOString())
+    .select("profile_id");
+  if (tokenError) return { error: "No se pudo validar el enlace. Intenta de nuevo." };
+  if (!consumed?.length) return { error: INVALID_ACCESS_LINK };
 
   let authUser = null;
   try {
@@ -137,10 +155,7 @@ export async function acceptInvite(
   const { data: claimedProfile } = await supabase.rpc("claim_profile");
   if (!claimedProfile) {
     await supabase.auth.signOut();
-    return {
-      error:
-        "No encontramos una invitación activa para este correo. Contacta a un administrador.",
-    };
+    return { error: INVALID_ACCESS_LINK };
   }
   invalidateSessionCache(claimedProfile.user_id);
 

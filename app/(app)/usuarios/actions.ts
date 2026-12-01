@@ -12,9 +12,16 @@ import { getSession } from "@/lib/queries/session";
 import {
   buildUserInviteEmailHtml,
   buildUserInviteEmailText,
+  userAccessEmailCopy,
 } from "@/lib/user-invite-email";
 import type { Profile, Role, UserStatus } from "@/lib/database.types";
 import { DEFAULT_SYSTEM_NAME } from "@/lib/brand-defaults";
+import {
+  accessTokenExpiry,
+  hashAccessToken,
+  newAccessToken,
+  type AccessTokenPurpose,
+} from "@/lib/access-tokens";
 
 export type FormState =
   | {
@@ -28,7 +35,7 @@ export type FormState =
 
 type UserAccessEmailProfile = Pick<
   Profile,
-  "id" | "full_name" | "role" | "branch_id"
+  "id" | "full_name" | "role" | "branch_id" | "user_id"
 > & { email: string };
 
 async function assertCanManageUsers() {
@@ -75,19 +82,61 @@ async function getEmailBranding() {
   };
 }
 
-async function sendUserAccessEmail(profile: UserAccessEmailProfile) {
+/**
+ * Crea (o reemplaza) el código de un solo uso del perfil y devuelve el código en claro,
+ * que sólo viaja en el enlace del correo. La base guarda su huella.
+ */
+async function issueAccessToken(profileId: string, purpose: AccessTokenPurpose) {
+  const token = newAccessToken();
+  const admin = createAdminClient();
+  const { error } = await admin.from("profile_access_tokens").upsert(
+    {
+      profile_id: profileId,
+      token_hash: hashAccessToken(token),
+      purpose,
+      expires_at: accessTokenExpiry(purpose),
+      created_at: new Date().toISOString(),
+    },
+    { onConflict: "profile_id" },
+  );
+  if (error) {
+    throw new Error(
+      error.code === "42P01" || error.code === "PGRST205"
+        ? "Falta aplicar supabase/profile_access_tokens.sql en la base."
+        : error.message,
+    );
+  }
+  return token;
+}
+
+/** Invalida cualquier enlace de acceso pendiente del perfil. */
+async function revokeAccessTokens(profileId: string) {
+  const admin = createAdminClient();
+  const { error } = await admin.from("profile_access_tokens").delete().eq("profile_id", profileId);
+  if (error) throw new Error(error.message);
+}
+
+/**
+ * Envía el enlace de acceso. Si la cuenta nunca se activó es una invitación (7 días);
+ * si ya existe, el enlace restablece la contraseña (24 horas).
+ */
+async function sendUserAccessEmail(profile: UserAccessEmailProfile): Promise<AccessTokenPurpose> {
   const apiKey = process.env.RESEND_API_KEY;
   const from = process.env.RESEND_FROM;
   if (!apiKey || !from) {
     throw new Error("Configura RESEND_API_KEY y RESEND_FROM para enviar invitaciones.");
   }
 
+  const purpose: AccessTokenPurpose = profile.user_id ? "reset" : "invite";
   const origin = await appOrigin();
   const branchName = await getBranchName(profile.branch_id);
   const branding = await getEmailBranding();
-  const inviteUrl = `${origin}/invite?email=${encodeURIComponent(profile.email)}`;
+  const token = await issueAccessToken(profile.id, purpose);
+  const inviteUrl = `${origin}/invite?email=${encodeURIComponent(profile.email)}&token=${token}`;
   const loginUrl = `${origin}/login`;
+  const copy = userAccessEmailCopy(purpose, branding.companyName);
   const input = {
+    purpose,
     companyName: branding.companyName,
     fullName: profile.full_name,
     email: profile.email,
@@ -110,12 +159,12 @@ async function sendUserAccessEmail(profile: UserAccessEmailProfile) {
     body: JSON.stringify({
       from,
       to: [profile.email],
-      subject: `Invitación al ERP · ${branding.companyName}`,
+      subject: copy.subject,
       html: buildUserInviteEmailHtml(input),
       text: buildUserInviteEmailText(input),
       tags: [
         { name: "module", value: "usuarios" },
-        { name: "type", value: "user_invite" },
+        { name: "type", value: purpose === "reset" ? "user_access_reset" : "user_invite" },
       ],
     }),
   });
@@ -124,6 +173,7 @@ async function sendUserAccessEmail(profile: UserAccessEmailProfile) {
   if (!res.ok) {
     throw new Error(payload?.message ?? `Resend respondió ${res.status}.`);
   }
+  return purpose;
 }
 
 async function generateUniqueEmployeeCode(
@@ -231,7 +281,7 @@ export async function saveUser(
   if (id) {
     const { data: current, error: currentError } = await supabase
       .from("profiles")
-      .select("id, user_id, role, employee_code")
+      .select("id, user_id, role, employee_code, email")
       .eq("id", id)
       .maybeSingle();
     if (currentError) return { error: databaseErrorMessage(currentError) };
@@ -257,6 +307,14 @@ export async function saveUser(
     const values = { ...baseValues, employee_code };
     const { error } = await supabase.from("profiles").update(values).eq("id", id);
     if (error) return { error: databaseErrorMessage(error) };
+    // Un enlace enviado al correo anterior no debe servir para el correo nuevo.
+    if ((current.email ?? "").toLowerCase() !== email) {
+      try {
+        await revokeAccessTokens(id);
+      } catch (revokeError) {
+        return { error: `Usuario actualizado, pero no se pudo invalidar su enlace de acceso: ${databaseErrorMessage(revokeError)}` };
+      }
+    }
     await audit(`Editó al usuario ${full_name}`, "Usuarios");
     invalidateSessionCache(current.user_id);
     revalidatePath("/usuarios");
@@ -280,7 +338,7 @@ export async function saveUser(
     const { data: profile, error } = await supabase
       .from("profiles")
       .insert(values)
-      .select("id, full_name, email, role, branch_id")
+      .select("id, full_name, email, role, branch_id, user_id")
       .single();
     if (error) return { error: databaseErrorMessage(error) };
     await audit(
@@ -373,7 +431,7 @@ export async function resendUserInvite(id: string): Promise<FormState> {
   const supabase = await createClient();
   const { data: profile, error } = await supabase
     .from("profiles")
-    .select("id, full_name, email, role, branch_id, status, system_access")
+    .select("id, full_name, email, role, branch_id, status, system_access, user_id")
     .eq("id", id)
     .maybeSingle();
   if (error) return { error: error.message };
@@ -385,8 +443,9 @@ export async function resendUserInvite(id: string): Promise<FormState> {
     return { error: "Este perfil no tiene acceso por correo al sistema." };
   }
 
+  let purpose: AccessTokenPurpose;
   try {
-    await sendUserAccessEmail({ ...profile, email: profile.email });
+    purpose = await sendUserAccessEmail({ ...profile, email: profile.email });
   } catch (error) {
     return {
       error:
@@ -396,6 +455,10 @@ export async function resendUserInvite(id: string): Promise<FormState> {
     };
   }
 
+  if (purpose === "reset") {
+    await audit(`Envió enlace para restablecer el acceso de ${profile.full_name}`, "Usuarios", "warn");
+    return { ok: true, message: "Enlace para restablecer el acceso enviado." };
+  }
   await audit(`Reenvió invitación a ${profile.full_name}`, "Usuarios");
   return { ok: true, message: "Invitación enviada." };
 }

@@ -1176,4 +1176,7 @@ create policy "wm_authenticated_delete" on storage.objects
 -- POS: quien vende registra al cliente; vendedor = rol con Ventas nivel 2.
 \ir ../pos_clientes_vendedores.sql
 
+-- Códigos de un solo uso para activar o restablecer una cuenta (/invite).
+\ir ../profile_access_tokens.sql
+
 notify pgrst, 'reload schema';

@@ -81,6 +81,10 @@ run_tx supabase/sales_commissions.sql \
 #     (online_orders_sale.sql, arriba) acepta como vendedor a cualquier rol con Ventas 2.
 run supabase/pos_clientes_vendedores.sql
 
+# 1c. Códigos de un solo uso para /invite. Aplicar ANTES de desplegar la app:
+#     sin la tabla no se pueden enviar invitaciones ni activar cuentas.
+run supabase/profile_access_tokens.sql
+
 # 3. Índices compuestos + RPCs inventory_status_counts / report_payments / write_audit.
 #    Sin esto, el shell y Reportes corren por el camino de respaldo (mucho más lento).
 run supabase/performance_indexes.sql
