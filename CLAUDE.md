@@ -126,8 +126,8 @@ handoff de diseño `World Medics ERP.dc.html` (claude.ai/design) **tal cual**.
     (o «Reenviar invitación» si nunca entró) envía un enlace nuevo; cambiar el correo de un perfil
     invalida el anterior. Las invitaciones enviadas antes del despliegue dejan de servir: reenviarlas.
 27. `role_permissions_guard.sql` + `v_inventory_online_held.sql` + `online_orders_sale.sql`
-    (**pendiente** en fraric, pruebas y join; aplicar los tres en una transacción ANTES de
-    desplegar: el POS filtra `v_inventory.is_active` y sin la columna se queda sin productos) —
+    (aplicadas con psql el 2026-12-01 en fraric, pruebas y join, en una transacción cada una;
+    van antes que la app: el POS filtra `v_inventory.is_active`) —
     disparador en `wm.role_permissions`: un no Super Admin no toca su propio rol ni el de Super
     Admin ni da más nivel del que tiene en el módulo (la app aplica la misma regla,
     `lib/permissions-guard.ts`). `v_inventory.is_active` = variante y producto activos; el POS
