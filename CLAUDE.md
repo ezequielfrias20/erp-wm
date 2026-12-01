@@ -176,6 +176,11 @@ Utilidades extra: `bg-brand`, `text-brand`, `bg-brand-soft`, `text-success`,
 `.tr-row`, `.iconbtn`, `.lk`, `.fadeup`, `.pop`, `.shadow-card-{sm,md,lg}`. Fuente **Inter**, base 14px.
 
 ## Convenciones
+- **Manual de usuario** (`docs/manual/`, guía en `docs/manual/README.md`): un `.md` por flujo,
+  genérico (nada de un cliente; `{{empresa}}` para el nombre). Será la fuente de `/ayuda` y del
+  PDF de entrega. **Al cambiar un flujo en la app, actualizar su archivo del manual en el mismo
+  cambio** (botones y avisos con el texto exacto de la pantalla; comprobar con
+  `node scripts/manual/check-ui-strings.mjs`).
 - **Tienda online / Pedidos online (fase 1):** el ERP conserva pedidos y apartados; la tienda
   accede solo desde su servidor con el rol `storefront` al esquema `shop`. Contrato para la
   tienda: `docs/TIENDA-INTEGRACION.md`; diseño y plan:
