@@ -184,6 +184,7 @@ Utilidades extra: `bg-brand`, `text-brand`, `bg-brand-soft`, `text-success`,
 `.tr-row`, `.iconbtn`, `.lk`, `.fadeup`, `.pop`, `.shadow-card-{sm,md,lg}`. Fuente **Inter**, base 14px.
 
 ## Convenciones
+- **Datos ficticios de Pruebas**: siembra, reset, fotos y casos borde en [`docs/PRUEBAS-DATOS.md`](docs/PRUEBAS-DATOS.md).
 - **Manual de usuario** (`docs/manual/`, guía en `docs/manual/README.md`): un `.md` por flujo,
   genérico (nada de un cliente; `{{empresa}}` para el nombre). Es la fuente de `/ayuda`
   (`lib/manual/*`, `app/(app)/ayuda/*`: filtra por `modulo`+`permiso` del encabezado y por
